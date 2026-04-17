@@ -1,0 +1,2007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alfahat CMS — Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07080c;
+  --bg2:#0d0f16;
+  --bg3:#12151f;
+  --surface:#181c28;
+  --surface2:#1e2333;
+  --border:rgba(255,255,255,.06);
+  --border2:rgba(255,255,255,.1);
+  --accent:#e8c97a;
+  --accent2:#f5dfa0;
+  --accentRgb:232,201,122;
+  --accentDim:rgba(232,201,122,.12);
+  --blue:#5b9cf6;
+  --green:#4ade80;
+  --red:#f87171;
+  --purple:#a78bfa;
+  --cyan:#22d3ee;
+  --text:#f0eee8;
+  --text2:#9ca3af;
+  --muted:#4b5563;
+  --nav-w:220px;
+  --topbar-h:58px;
+  --r:6px;
+}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-weight:300;display:flex;flex-direction:column}
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--surface2);border-radius:2px}
+input,textarea,select,button{font-family:'DM Sans',sans-serif}
+
+/* ─── LOGIN ─── */
+#login-screen{
+  position:fixed;inset:0;background:var(--bg);z-index:9999;
+  display:flex;align-items:center;justify-content:center;
+  background-image:
+    radial-gradient(ellipse 60% 50% at 20% 10%, rgba(232,201,122,.07) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 80% 90%, rgba(91,156,246,.05) 0%, transparent 60%);
+}
+.login-wrap{width:360px}
+.login-logo{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;letter-spacing:-.02em;color:var(--text);margin-bottom:4px}
+.login-logo em{color:var(--accent);font-style:normal}
+.login-sub{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:32px}
+.login-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:28px;box-shadow:0 24px 64px rgba(0,0,0,.4)}
+.login-card .field{margin-bottom:14px}
+.login-card label{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.login-card input{width:100%;background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:10px 13px;font-size:13px;outline:none;border-radius:4px;transition:border-color .2s}
+.login-card input:focus{border-color:var(--accent)}
+.login-btn{width:100%;background:var(--accent);color:#0a0800;border:none;padding:12px;font-size:11px;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;border-radius:4px;margin-top:6px;font-weight:600;transition:opacity .2s,transform .15s}
+.login-btn:hover{opacity:.9;transform:translateY(-1px)}
+.login-hint{font-size:10px;color:var(--muted);margin-top:14px;text-align:center}
+
+/* ─── APP SHELL ─── */
+#app{display:none;flex-direction:column;height:100%}
+#app.visible{display:flex}
+
+/* ─── TOPBAR ─── */
+.topbar{
+  height:var(--topbar-h);background:var(--bg2);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px 0 0;flex-shrink:0;z-index:100;
+  backdrop-filter:blur(12px);
+}
+.topbar-left{display:flex;align-items:center;height:100%}
+.sb-toggle{
+  width:var(--topbar-h);height:var(--topbar-h);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;color:var(--muted);
+  border-right:1px solid var(--border);
+  transition:color .2s,background .2s;flex-shrink:0;
+}
+.sb-toggle:hover{color:var(--accent);background:var(--bg3)}
+.sb-toggle svg{width:16px;height:16px}
+.topbar-brand{
+  font-family:'Syne',sans-serif;font-size:15px;font-weight:800;
+  letter-spacing:-.02em;color:var(--text);padding:0 18px;white-space:nowrap;
+}
+.topbar-brand em{color:var(--accent);font-style:normal}
+.topbar-crumb{display:flex;align-items:center;gap:6px;padding-left:14px;border-left:1px solid var(--border)}
+.crumb-sep{color:var(--muted);font-size:11px}
+.crumb-active{font-size:11px;color:var(--text2);letter-spacing:.02em}
+
+.topbar-right{display:flex;align-items:center;gap:6px}
+.tb-pill{
+  display:flex;align-items:center;gap:6px;font-size:10px;letter-spacing:.1em;
+  text-transform:uppercase;padding:7px 14px;border-radius:4px;cursor:pointer;
+  border:1px solid var(--border);background:none;color:var(--text2);
+  transition:all .2s;white-space:nowrap;
+}
+.tb-pill:hover{border-color:var(--border2);color:var(--text)}
+.tb-pill.accent{background:var(--accent);color:#0a0800;border-color:transparent;font-weight:600}
+.tb-pill.accent:hover{opacity:.9}
+.save-status{display:flex;align-items:center;gap:6px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--green);padding:0 8px}
+.pulse-dot{width:5px;height:5px;border-radius:50%;background:var(--green);animation:pulse 2.5s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(74,222,128,.4)}50%{box-shadow:0 0 0 5px rgba(74,222,128,0)}}
+.tb-avatar{width:30px;height:30px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:#0a0800;cursor:pointer;flex-shrink:0;margin-left:6px;border:1px solid var(--border)}
+.topbar-divider{width:1px;height:22px;background:var(--border);margin:0 2px}
+
+/* ─── BODY ─── */
+.app-body{flex:1;display:flex;overflow:hidden}
+
+/* ─── SIDEBAR ─── */
+.sidebar{
+  width:var(--nav-w);background:var(--bg2);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;overflow:hidden;
+  transition:width .28s cubic-bezier(.4,0,.2,1);flex-shrink:0;
+}
+.sidebar.collapsed{width:52px}
+.sb-scroll{flex:1;overflow-y:auto;padding:10px 0 20px}
+.sb-group{margin-bottom:2px}
+.sb-label{
+  font-size:9px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--muted);padding:14px 16px 5px;
+  white-space:nowrap;overflow:hidden;transition:opacity .2s,height .2s;
+}
+.sidebar.collapsed .sb-label{opacity:0;height:0;padding-top:0;padding-bottom:0}
+.nav-item{
+  display:flex;align-items:center;gap:10px;padding:8px 14px 8px 16px;
+  cursor:pointer;position:relative;overflow:hidden;
+  transition:background .15s,color .15s;white-space:nowrap;color:var(--text2);
+  border-radius:0;margin:1px 6px;border-radius:4px;
+}
+.nav-item:hover{background:var(--surface);color:var(--text)}
+.nav-item.active{background:var(--accentDim);color:var(--accent)}
+.nav-item.active .ni-icon path,.nav-item.active .ni-icon line,.nav-item.active .ni-icon circle,.nav-item.active .ni-icon rect,.nav-item.active .ni-icon polyline{stroke:var(--accent)}
+.ni-icon{width:15px;height:15px;flex-shrink:0;opacity:.7;transition:opacity .2s}
+.nav-item:hover .ni-icon,.nav-item.active .ni-icon{opacity:1}
+.ni-icon path,.ni-icon line,.ni-icon circle,.ni-icon rect,.ni-icon polyline{stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.nl{font-size:12px;letter-spacing:.01em;transition:opacity .2s,width .2s}
+.sidebar.collapsed .nl{opacity:0;width:0;overflow:hidden}
+.nb{margin-left:auto;font-size:8px;letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;background:var(--accentDim);color:var(--accent);border-radius:3px;flex-shrink:0;transition:opacity .2s}
+.sidebar.collapsed .nb{opacity:0}
+.sb-footer{padding:12px;border-top:1px solid var(--border);flex-shrink:0}
+.logout-btn{display:flex;align-items:center;gap:8px;padding:8px 10px;cursor:pointer;color:var(--muted);font-size:11px;border-radius:4px;transition:all .2s;border:none;background:none;width:100%}
+.logout-btn:hover{background:rgba(248,113,113,.08);color:var(--red)}
+.logout-btn svg{width:14px;height:14px;flex-shrink:0}
+.sidebar.collapsed .logout-btn span{display:none}
+
+/* ─── MAIN ─── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.content-area{flex:1;overflow-y:auto;padding:28px}
+.page{display:none}.page.active{display:block}
+
+/* ─── PAGE HEADER ─── */
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:28px}
+.page-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;letter-spacing:-.02em;color:var(--text)}
+.page-sub{font-size:12px;color:var(--muted);margin-top:3px}
+.page-actions{display:flex;gap:8px;align-items:center;flex-shrink:0;padding-top:2px}
+
+/* ─── GRID ─── */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.col-2{grid-column:span 2}
+.col-3{grid-column:span 3}
+
+/* ─── CARDS ─── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px;transition:border-color .2s}
+.card:hover{border-color:var(--border2)}
+.card-label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;display:flex;align-items:center;gap:7px}
+.card-label::after{content:"";flex:1;height:1px;background:var(--border)}
+
+/* ─── STAT CARDS ─── */
+.stat-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  padding:20px 22px;position:relative;overflow:hidden;transition:border-color .2s,transform .2s;
+}
+.stat-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.stat-glow{position:absolute;top:-20px;right:-20px;width:80px;height:80px;border-radius:50%;opacity:.07;filter:blur(20px)}
+.stat-num{font-family:'Syne',sans-serif;font-size:38px;font-weight:800;letter-spacing:-.04em;line-height:1;color:var(--accent);margin-bottom:5px}
+.stat-lbl{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.stat-badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;color:var(--green);margin-top:8px}
+
+/* ─── BUTTONS ─── */
+.btn{display:inline-flex;align-items:center;gap:7px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:9px 18px;cursor:pointer;border:none;border-radius:4px;transition:all .2s;font-family:'DM Sans',sans-serif;font-weight:500;white-space:nowrap}
+.btn-accent{background:var(--accent);color:#0a0800}
+.btn-accent:hover{opacity:.9;transform:translateY(-1px)}
+.btn-ghost{background:none;color:var(--text2);border:1px solid var(--border)}
+.btn-ghost:hover{color:var(--text);border-color:var(--border2);background:var(--surface)}
+.btn-danger{background:rgba(248,113,113,.08);color:var(--red);border:1px solid rgba(248,113,113,.15)}
+.btn-danger:hover{background:rgba(248,113,113,.15)}
+.btn-success{background:rgba(74,222,128,.08);color:var(--green);border:1px solid rgba(74,222,128,.15)}
+.btn-sm{padding:6px 13px;font-size:10px}
+.btn-xs{padding:4px 9px;font-size:9px;letter-spacing:.08em}
+.btn-icon{width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center}
+.btn-icon svg{width:14px;height:14px}
+
+/* ─── FORMS ─── */
+.field{margin-bottom:14px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+label,.lbl{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+input[type=text],input[type=email],input[type=url],input[type=password],input[type=number],textarea,select{
+  width:100%;background:var(--bg3);border:1px solid var(--border);color:var(--text);
+  padding:9px 12px;font-size:13px;outline:none;border-radius:4px;
+  transition:border-color .2s,box-shadow .2s;font-family:'DM Sans',sans-serif;
+}
+input:focus,textarea:focus,select:focus{border-color:rgba(232,201,122,.4);box-shadow:0 0 0 3px rgba(232,201,122,.07)}
+input::placeholder,textarea::placeholder{color:var(--muted)}
+textarea{resize:vertical;min-height:80px;line-height:1.6}
+select option{background:var(--bg2)}
+.input-mono{font-family:'JetBrains Mono',monospace!important;font-size:12px!important}
+.hint{font-size:10px;color:var(--muted);margin-top:5px;line-height:1.5}
+input[type=color]{width:34px;height:34px;border:1px solid var(--border);background:none;cursor:pointer;padding:3px;border-radius:4px;flex-shrink:0}
+.color-row{display:flex;align-items:center;gap:8px}
+
+/* ─── TOGGLE ─── */
+.toggle-wrap{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--border)}
+.toggle-wrap:last-child{border-bottom:none}
+.ti-name{font-size:12px;color:var(--text)}
+.ti-desc{font-size:10px;color:var(--muted);margin-top:2px}
+.toggle{position:relative;width:38px;height:20px;flex-shrink:0;cursor:pointer}
+.toggle input{opacity:0;position:absolute;inset:0}
+.t-track{position:absolute;inset:0;background:var(--bg3);border:1px solid var(--border);transition:all .2s;border-radius:99px}
+.toggle input:checked+.t-track{background:var(--accent);border-color:var(--accent)}
+.t-thumb{position:absolute;top:3px;left:3px;width:14px;height:14px;background:var(--bg2);border-radius:50%;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.toggle input:checked~.t-thumb{transform:translateX(18px);background:#0a0800}
+
+/* ─── RANGE ─── */
+input[type=range]{-webkit-appearance:none;width:100%;height:3px;background:var(--border);outline:none;cursor:pointer;border-radius:99px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;background:var(--accent);cursor:pointer;border-radius:50%;box-shadow:0 0 0 3px rgba(232,201,122,.2)}
+
+/* ─── TABS ─── */
+.tab-bar{display:flex;border-bottom:1px solid var(--border);margin-bottom:22px;gap:2px}
+.tab{font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:9px 16px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .2s;border-radius:4px 4px 0 0}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);background:var(--accentDim)}
+.tab:hover:not(.active){color:var(--text);background:var(--surface)}
+.tab-pane{display:none}.tab-pane.active{display:block}
+
+/* ─── ACCORDION ─── */
+.ac{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);margin-bottom:6px;overflow:hidden}
+.ac-head{padding:13px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:background .15s}
+.ac-head:hover{background:var(--surface2)}
+.ac-head-left{display:flex;align-items:center;gap:10px}
+.ac-head-left svg{width:14px;height:14px;color:var(--accent);opacity:.7;flex-shrink:0}
+.ac-head-left svg path,.ac-head-left svg line,.ac-head-left svg circle{stroke:currentColor;stroke-width:1.5;fill:none;stroke-linecap:round}
+.ac-title{font-size:12px;font-weight:500;color:var(--text)}
+.ac-badge{font-size:9px;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;background:var(--accentDim);color:var(--accent);border-radius:3px}
+.ac-arrow{font-size:10px;color:var(--muted);transition:transform .3s;line-height:1}
+.ac.open .ac-arrow{transform:rotate(180deg)}
+.ac-body{padding:16px;display:none;border-top:1px solid var(--border)}
+.ac.open .ac-body{display:block}
+
+/* ─── SORTABLE / LIST ITEMS ─── */
+.list-item{
+  background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);
+  padding:11px 14px;display:flex;align-items:center;gap:11px;margin-bottom:4px;
+  cursor:grab;transition:background .15s,border-color .2s;
+}
+.list-item:hover{border-color:var(--border2);background:var(--surface)}
+.list-item.dragging{background:var(--surface2);border-color:var(--accent);opacity:.6;cursor:grabbing}
+.drag-handle{color:var(--muted);flex-shrink:0;cursor:grab;opacity:.5}
+.drag-handle:hover{opacity:1}
+.li-info{flex:1;min-width:0}
+.li-name{font-size:12px;color:var(--text)}
+.li-meta{font-size:10px;color:var(--muted);margin-top:2px}
+.li-actions{display:flex;gap:5px;flex-shrink:0}
+
+/* ─── TAGS ─── */
+.tag-cloud{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.tag{font-size:9px;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border:1px solid var(--border);color:var(--muted);border-radius:99px;display:flex;align-items:center;gap:5px;transition:all .2s}
+.tag:hover{border-color:var(--border2);color:var(--text2)}
+.tag-del{cursor:pointer;background:none;border:none;color:inherit;font-size:10px;line-height:1;padding:0}
+.tag-del:hover{color:var(--red)}
+.tag-add-row{display:flex;gap:6px;margin-top:8px}
+.tag-add-row input{flex:1}
+
+/* ─── CODE ─── */
+.code-area{
+  width:100%;background:var(--bg);border:1px solid var(--border);color:#e2e8f0;
+  padding:14px;font-family:'JetBrains Mono',monospace;font-size:12px;
+  line-height:1.7;resize:vertical;min-height:180px;outline:none;tab-size:2;
+  border-radius:var(--r);transition:border-color .2s;
+}
+.code-area:focus{border-color:rgba(232,201,122,.4)}
+
+/* ─── TOAST ─── */
+.toast{
+  position:fixed;bottom:24px;right:24px;z-index:99999;
+  background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r);
+  padding:12px 18px;display:flex;align-items:center;gap:10px;min-width:220px;
+  transform:translateY(80px);opacity:0;
+  transition:all .35s cubic-bezier(.16,1,.3,1);pointer-events:none;
+  box-shadow:0 16px 48px rgba(0,0,0,.4);
+}
+.toast.show{transform:translateY(0);opacity:1}
+.t-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.t-msg{font-size:12px;color:var(--text)}
+
+/* ─── MODAL ─── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:1000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s;backdrop-filter:blur(4px)}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:10px;width:540px;max-width:90vw;max-height:85vh;overflow-y:auto;transform:scale(.95) translateY(10px);transition:transform .3s cubic-bezier(.16,1,.3,1);box-shadow:0 32px 80px rgba(0,0,0,.5)}
+.modal-overlay.open .modal{transform:scale(1) translateY(0)}
+.modal-head{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg2);z-index:1}
+.modal-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--text);letter-spacing:-.01em}
+.modal-close{background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;transition:color .2s;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:4px}
+.modal-close:hover{color:var(--red);background:rgba(248,113,113,.1)}
+.modal-body{padding:22px}
+.modal-footer{padding:14px 22px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;position:sticky;bottom:0;background:var(--bg2)}
+
+/* ─── IMG UPLOAD ─── */
+.img-drop{border:1px dashed var(--border);padding:24px;text-align:center;cursor:pointer;border-radius:var(--r);transition:all .2s;position:relative;overflow:hidden}
+.img-drop:hover{border-color:rgba(232,201,122,.3);background:var(--accentDim)}
+.img-drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.img-drop-ico{font-size:24px;color:var(--muted);margin-bottom:6px}
+.img-drop-text{font-size:12px;color:var(--muted)}
+.img-drop-hint{font-size:10px;color:var(--muted);margin-top:3px;opacity:.6}
+.img-preview-wrap{position:relative;display:inline-block;margin-top:10px}
+.img-preview-wrap img{max-width:100%;max-height:130px;object-fit:cover;display:block;border-radius:4px}
+.img-preview-wrap .rm-img{position:absolute;top:5px;right:5px;background:rgba(0,0,0,.75);border:none;color:var(--red);cursor:pointer;font-size:11px;padding:3px 7px;border-radius:3px}
+
+/* ─── ANALYTICS BARS ─── */
+.bar-chart{display:flex;align-items:flex-end;gap:5px;height:72px;padding:4px 0}
+.bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bar{width:100%;background:var(--accentDim);border-radius:3px 3px 0 0;transition:height .8s cubic-bezier(.16,1,.3,1),background .2s;min-height:4px}
+.bar:hover{background:rgba(232,201,122,.4)}
+.bar-lbl{font-size:8px;color:var(--muted)}
+
+/* ─── MEDIA GRID ─── */
+.media-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.media-item{aspect-ratio:1;background:var(--bg3);border:1px solid var(--border);border-radius:4px;overflow:hidden;position:relative;cursor:pointer;transition:border-color .2s}
+.media-item:hover{border-color:var(--border2)}
+.media-item.selected{border-color:var(--accent);box-shadow:0 0 0 2px var(--accentDim)}
+.media-item img{width:100%;height:100%;object-fit:cover}
+.media-item .m-check{position:absolute;top:5px;right:5px;width:18px;height:18px;background:var(--accent);border-radius:3px;display:none;align-items:center;justify-content:center;font-size:10px;color:#0a0800}
+.media-item.selected .m-check{display:flex}
+.media-placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--muted)}
+
+/* ─── SECTION ORDER ─── */
+.so-item{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);cursor:grab;transition:background .15s;margin-bottom:4px}
+.so-item:hover{background:var(--surface)}
+
+/* ─── SECTION STATUS PILLS ─── */
+.status-pill{font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:4px 11px;border-radius:99px;display:inline-flex;align-items:center;gap:5px}
+.status-ok{background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.2);color:var(--green)}
+.status-warn{background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.2);color:#fbbf24}
+
+/* ─── THEME CARDS ─── */
+.theme-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:16px;cursor:pointer;transition:all .2s}
+.theme-card:hover{border-color:var(--border2);background:var(--surface)}
+.theme-card.active-theme{border-color:var(--accent);background:var(--accentDim)}
+
+/* ─── SECTION DIVIDER ─── */
+.sec-divider{display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--muted);font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+.sec-divider::before,.sec-divider::after{content:"";flex:1;height:1px;background:var(--border)}
+
+/* ─── DASHBOARD ACTIVITY ─── */
+.activity-item{display:flex;align-items:flex-start;gap:11px;padding:10px 0;border-bottom:1px solid var(--border)}
+.activity-item:last-child{border-bottom:none}
+.act-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-top:5px}
+.act-text{font-size:12px;color:var(--text2);line-height:1.5}
+.act-time{font-size:10px;color:var(--muted);margin-top:2px}
+
+/* ─── PROJECT NUMBERED BADGE ─── */
+.proj-num{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--accent);width:32px;flex-shrink:0;letter-spacing:-.03em}
+.featured-badge{font-size:8px;padding:2px 6px;background:var(--accentDim);color:var(--accent);border-radius:3px;letter-spacing:.08em;margin-left:7px;text-transform:uppercase;vertical-align:middle}
+
+/* ─── EMPTY STATE ─── */
+.empty-state{text-align:center;padding:48px 20px;color:var(--muted)}
+.empty-state svg{width:40px;height:40px;opacity:.3;margin:0 auto 12px}
+.empty-state p{font-size:13px}
+
+/* ─── PROGRESS BAR ─── */
+.progress-wrap{height:4px;background:var(--border);border-radius:99px;overflow:hidden;margin-top:6px}
+.progress-bar{height:100%;border-radius:99px;transition:width 1s ease}
+
+/* ─── RESPONSIVE COLLAPSE ─── */
+@media(max-width:900px){
+  :root{--nav-w:52px}
+  .sidebar .nl,.sidebar .nb,.sb-label{opacity:0;width:0;overflow:hidden}
+  .topbar-crumb{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ════ LOGIN ════ -->
+<div id="login-screen">
+  <div class="login-wrap">
+    <div class="login-logo">Alfahat<em>.</em>CMS</div>
+    <div class="login-sub">Portfolio Admin Panel</div>
+    <div class="login-card">
+      <div class="field"><label>Username</label><input type="text" id="l-user" placeholder="admin" value="admin"></div>
+      <div class="field"><label>Password</label><input type="password" id="l-pass" placeholder="••••••••" value="1234"></div>
+      <button class="login-btn" onclick="doLogin()">Sign In →</button>
+    </div>
+    <div class="login-hint">Default credentials: admin / 1234</div>
+  </div>
+</div>
+
+<!-- ════ APP ════ -->
+<div id="app">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="sb-toggle" onclick="toggleSidebar()">
+        <svg viewBox="0 0 16 16" fill="none"><line x1="2" y1="4" x2="14" y2="4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="2" y1="8" x2="14" y2="8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="2" y1="12" x2="10" y2="12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </div>
+      <div class="topbar-brand">Alfahat<em>.</em>CMS</div>
+      <div class="topbar-crumb">
+        <span class="crumb-sep">›</span>
+        <span class="crumb-active" id="breadcrumb">Dashboard</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="save-status"><div class="pulse-dot"></div>Auto-saved</div>
+      <div class="topbar-divider"></div>
+      <button class="tb-pill" onclick="openPreview()">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="8" r="2" fill="currentColor"/></svg>
+        Preview
+      </button>
+      <button class="tb-pill accent" onclick="exportPortfolio()">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><polyline points="8,3 8,11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><polyline points="5,8.5 8,11.5 11,8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><line x1="3" y1="14" x2="13" y2="14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Export
+      </button>
+      <div class="tb-avatar" onclick="showPage('admin-settings')" title="Admin Settings">AB</div>
+    </div>
+  </div>
+
+  <div class="app-body">
+
+    <!-- SIDEBAR -->
+    <nav class="sidebar" id="sidebar">
+      <div class="sb-scroll">
+
+        <div class="sb-group">
+          <div class="sb-label">Main</div>
+          <div class="nav-item active" onclick="showPage('dashboard')" data-page="dashboard">
+            <svg class="ni-icon" viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>
+            <span class="nl">Dashboard</span>
+          </div>
+        </div>
+
+        <div class="sb-group">
+          <div class="sb-label">Content</div>
+          <div class="nav-item" onclick="showPage('hero')" data-page="hero">
+            <svg class="ni-icon" viewBox="0 0 16 16"><rect x="2" y="6" width="12" height="8" rx="1"/><polyline points="5,6 8,2 11,6"/></svg>
+            <span class="nl">Hero Section</span>
+          </div>
+          <div class="nav-item" onclick="showPage('about')" data-page="about">
+            <svg class="ni-icon" viewBox="0 0 16 16"><circle cx="8" cy="5" r="2.5"/><path d="M3 13c0-2.8 2.2-5 5-5s5 2.2 5 5"/></svg>
+            <span class="nl">About Section</span>
+          </div>
+          <div class="nav-item" onclick="showPage('skills')" data-page="skills">
+            <svg class="ni-icon" viewBox="0 0 16 16"><polyline points="2,12 6,7 9,10 13,4"/></svg>
+            <span class="nl">Skills Manager</span>
+          </div>
+          <div class="nav-item" onclick="showPage('projects')" data-page="projects">
+            <svg class="ni-icon" viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="7" rx="1"/><rect x="9" y="7" width="5" height="7" rx="1"/><rect x="2" y="11" width="5" height="3" rx="1"/><rect x="9" y="2" width="5" height="3" rx="1"/></svg>
+            <span class="nl">Projects</span>
+          </div>
+          <div class="nav-item" onclick="showPage('activities')" data-page="activities">
+            <svg class="ni-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><polyline points="8,5 8,8 10.5,10"/></svg>
+            <span class="nl">Activities</span>
+          </div>
+          <div class="nav-item" onclick="showPage('testimonials')" data-page="testimonials">
+            <svg class="ni-icon" viewBox="0 0 16 16"><path d="M2 3h12v8H9l-3 2v-2H2z"/></svg>
+            <span class="nl">Testimonials</span>
+          </div>
+        </div>
+
+        <div class="sb-group">
+          <div class="sb-label">Structure</div>
+          <div class="nav-item" onclick="showPage('navigation')" data-page="navigation">
+            <svg class="ni-icon" viewBox="0 0 16 16"><line x1="2" y1="4" x2="14" y2="4"/><line x1="2" y1="8" x2="11" y2="8"/><line x1="2" y1="12" x2="8" y2="12"/></svg>
+            <span class="nl">Navigation</span>
+          </div>
+          <div class="nav-item" onclick="showPage('section-order')" data-page="section-order">
+            <svg class="ni-icon" viewBox="0 0 16 16"><line x1="8" y1="2" x2="8" y2="14"/><polyline points="5,5 8,2 11,5"/><polyline points="5,11 8,14 11,11"/></svg>
+            <span class="nl">Section Order</span>
+          </div>
+          <div class="nav-item" onclick="showPage('social')" data-page="social">
+            <svg class="ni-icon" viewBox="0 0 16 16"><circle cx="13" cy="3" r="1.5"/><circle cx="3" cy="8" r="1.5"/><circle cx="13" cy="13" r="1.5"/><line x1="4.5" y1="7.2" x2="11.5" y2="4.2"/><line x1="4.5" y1="8.8" x2="11.5" y2="11.8"/></svg>
+            <span class="nl">Social Links</span>
+          </div>
+          <div class="nav-item" onclick="showPage('footer')" data-page="footer">
+            <svg class="ni-icon" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="9" rx="1"/><line x1="2" y1="13" x2="14" y2="13"/></svg>
+            <span class="nl">Footer Settings</span>
+          </div>
+        </div>
+
+        <div class="sb-group">
+          <div class="sb-label">Design</div>
+          <div class="nav-item" onclick="showPage('design')" data-page="design">
+            <svg class="ni-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2"/></svg>
+            <span class="nl">Design System</span>
+            <span class="nb">PRO</span>
+          </div>
+          <div class="nav-item" onclick="showPage('theme')" data-page="theme">
+            <svg class="ni-icon" viewBox="0 0 16 16"><path d="M8 2a6 6 0 100 12A6 6 0 008 2z"/><path d="M8 2v12M2 8h12"/></svg>
+            <span class="nl">Themes</span>
+          </div>
+          <div class="nav-item" onclick="showPage('animations')" data-page="animations">
+            <svg class="ni-icon" viewBox="0 0 16 16"><path d="M3 13 L8 3 L13 13"/><line x1="5" y1="9" x2="11" y2="9"/></svg>
+            <span class="nl">Animations</span>
+          </div>
+          <div class="nav-item" onclick="showPage('custom-code')" data-page="custom-code">
+            <svg class="ni-icon" viewBox="0 0 16 16"><polyline points="5,5 2,8 5,11"/><polyline points="11,5 14,8 11,11"/><line x1="9" y1="3" x2="7" y2="13"/></svg>
+            <span class="nl">Custom Code</span>
+          </div>
+        </div>
+
+        <div class="sb-group">
+          <div class="sb-label">Media & SEO</div>
+          <div class="nav-item" onclick="showPage('media')" data-page="media">
+            <svg class="ni-icon" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1"/><circle cx="6" cy="7" r="1.2"/><polyline points="2,11 5.5,7.5 8.5,10.5 10.5,8.5 14,11"/></svg>
+            <span class="nl">Media Library</span>
+          </div>
+          <div class="nav-item" onclick="showPage('seo')" data-page="seo">
+            <svg class="ni-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><line x1="10.5" y1="10.5" x2="14" y2="14"/></svg>
+            <span class="nl">SEO Settings</span>
+          </div>
+          <div class="nav-item" onclick="showPage('contact-settings')" data-page="contact-settings">
+            <svg class="ni-icon" viewBox="0 0 16 16"><rect x="2" y="4" width="12" height="9" rx="1"/><polyline points="2,4 8,9 14,4"/></svg>
+            <span class="nl">Contact</span>
+          </div>
+        </div>
+
+        <div class="sb-group">
+          <div class="sb-label">System</div>
+          <div class="nav-item" onclick="showPage('analytics')" data-page="analytics">
+            <svg class="ni-icon" viewBox="0 0 16 16"><polyline points="2,12 5,8 8,10 11,5 14,7"/><line x1="2" y1="14" x2="14" y2="14"/></svg>
+            <span class="nl">Analytics</span>
+          </div>
+          <div class="nav-item" onclick="showPage('backup')" data-page="backup">
+            <svg class="ni-icon" viewBox="0 0 16 16"><path d="M4 8a4 4 0 018 0"/><polyline points="10,6 12,8 14,6"/><rect x="2" y="10" width="12" height="4" rx="1"/></svg>
+            <span class="nl">Backup & Restore</span>
+          </div>
+          <div class="nav-item" onclick="showPage('site-settings')" data-page="site-settings">
+            <svg class="ni-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2"/><path d="M8 2v1.5M8 12.5V14M2 8h1.5M12.5 8H14M3.8 3.8l1.1 1.1M11.1 11.1l1.1 1.1M12.2 3.8l-1.1 1.1M4.9 11.1l-1.1 1.1"/></svg>
+            <span class="nl">Site Settings</span>
+          </div>
+          <div class="nav-item" onclick="showPage('admin-settings')" data-page="admin-settings">
+            <svg class="ni-icon" viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.5"/><path d="M2 13.5c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg>
+            <span class="nl">Admin Settings</span>
+          </div>
+        </div>
+
+      </div>
+      <div class="sb-footer">
+        <button class="logout-btn" onclick="logout()">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M6 3H3a1 1 0 00-1 1v8a1 1 0 001 1h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><polyline points="11,5 14,8 11,11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><line x1="14" y1="8" x2="6" y2="8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <div class="main">
+      <div class="content-area" id="content-area">
+
+        <!-- ══ DASHBOARD ══ -->
+        <div class="page active" id="page-dashboard">
+          <div class="page-header">
+            <div>
+              <div class="page-title">Dashboard</div>
+              <div class="page-sub">Good to see you, Alfahat. Here's your portfolio at a glance.</div>
+            </div>
+            <div class="page-actions">
+              <button class="btn btn-ghost btn-sm" onclick="openPreview()">Preview Site</button>
+              <button class="btn btn-accent btn-sm" onclick="exportPortfolio()">Export HTML</button>
+            </div>
+          </div>
+
+          <div class="grid-4" style="margin-bottom:16px">
+            <div class="stat-card">
+              <div class="stat-glow" style="background:var(--accent)"></div>
+              <div class="stat-num" id="d-projects">3</div>
+              <div class="stat-lbl">Projects</div>
+              <div class="stat-badge">↑ Active</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-glow" style="background:var(--blue)"></div>
+              <div class="stat-num" id="d-skills">6</div>
+              <div class="stat-lbl">Skills</div>
+              <div class="stat-badge">↑ Listed</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-glow" style="background:var(--purple)"></div>
+              <div class="stat-num" id="d-testi">3</div>
+              <div class="stat-lbl">Testimonials</div>
+              <div class="stat-badge">↑ Reviews</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-glow" style="background:var(--cyan)"></div>
+              <div class="stat-num" id="d-social">5</div>
+              <div class="stat-lbl">Social Links</div>
+              <div class="stat-badge">↑ Connected</div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:16px">
+            <div class="card">
+              <div class="card-label">Quick Edit — Core Info</div>
+              <div class="field-row">
+                <div class="field"><label>Full Name</label><input type="text" id="q-name" value="Alfahat Badhon" oninput="D.name=this.value;autoSave()"></div>
+                <div class="field"><label>Job Title</label><input type="text" id="q-jobtitle" value="Graphic Designer" oninput="D.jobTitle=this.value;autoSave()"></div>
+              </div>
+              <div class="field-row">
+                <div class="field"><label>Email</label><input type="email" id="q-email" value="alfahat.badhon@gmail.com" oninput="D.email=this.value;autoSave()"></div>
+                <div class="field"><label>Location</label><input type="text" id="q-location" value="Khulna, Bangladesh" oninput="D.location=this.value;autoSave()"></div>
+              </div>
+              <button class="btn btn-accent btn-sm" onclick="saveAll()">Save Changes</button>
+            </div>
+            <div class="card">
+              <div class="card-label">Recent Activity</div>
+              <div id="activity-log">
+                <div class="activity-item"><div class="act-dot"></div><div><div class="act-text">Portfolio initialized</div><div class="act-time">Just now</div></div></div>
+                <div class="activity-item"><div class="act-dot" style="background:var(--blue)"></div><div><div class="act-text">Hero section loaded</div><div class="act-time">Just now</div></div></div>
+                <div class="activity-item"><div class="act-dot" style="background:var(--green)"></div><div><div class="act-text">Admin panel ready</div><div class="act-time">Just now</div></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-label">Section Status</div>
+            <div style="display:flex;gap:7px;flex-wrap:wrap">
+              <span class="status-pill status-ok">✓ Hero</span>
+              <span class="status-pill status-ok">✓ About</span>
+              <span class="status-pill status-ok">✓ Projects</span>
+              <span class="status-pill status-ok">✓ Services</span>
+              <span class="status-pill status-ok">✓ Process</span>
+              <span class="status-pill status-ok">✓ Testimonials</span>
+              <span class="status-pill status-ok">✓ Footer</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ HERO ══ -->
+        <div class="page" id="page-hero">
+          <div class="page-header"><div><div class="page-title">Hero Section</div><div class="page-sub">Edit your main banner, headline, and hero image</div></div><div class="page-actions"><button class="btn btn-accent btn-sm" onclick="saveAll()">Save ✓</button></div></div>
+          <div class="tab-bar">
+            <div class="tab active" onclick="switchTab(this,'hero-text')">Text Content</div>
+            <div class="tab" onclick="switchTab(this,'hero-bg')">Background</div>
+            <div class="tab" onclick="switchTab(this,'hero-anim')">Animation</div>
+          </div>
+          <div class="tab-pane active" id="tab-hero-text">
+            <div class="ac open"><div class="ac-head" onclick="toggleAc(this)"><div class="ac-head-left"><svg viewBox="0 0 16 16"><line x1="2" y1="4" x2="14" y2="4"/><line x1="2" y1="8" x2="10" y2="8"/></svg><span class="ac-title">Headline Lines</span></div><span class="ac-arrow">▾</span></div>
+            <div class="ac-body">
+              <div class="field-row"><div class="field"><label>Line 1</label><input type="text" id="h-l1" oninput="D.hero.line1=this.value;autoSave()" value="Beyond"></div><div class="field"><label>Line 2 (Italic Accent)</label><input type="text" id="h-l2" oninput="D.hero.line2=this.value;autoSave()" value="Visuals."></div></div>
+              <div class="field-row"><div class="field"><label>Line 3</label><input type="text" id="h-l3" oninput="D.hero.line3=this.value;autoSave()" value="Built with"></div><div class="field"><label>Line 4</label><input type="text" id="h-l4" oninput="D.hero.line4=this.value;autoSave()" value="Vision."></div></div>
+            </div></div>
+            <div class="ac open"><div class="ac-head" onclick="toggleAc(this)"><div class="ac-head-left"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5"/><line x1="8" y1="5" x2="8" y2="8"/><line x1="8" y1="8" x2="11" y2="10"/></svg><span class="ac-title">Eyebrow & Description</span></div><span class="ac-arrow">▾</span></div>
+            <div class="ac-body">
+              <div class="field"><label>Eyebrow Text</label><input type="text" id="h-eye" oninput="D.hero.eyebrow=this.value;autoSave()" value="Graphic Designer & Visual Storyteller"></div>
+              <div class="field"><label>Description</label><textarea id="h-desc" oninput="D.hero.desc=this.value;autoSave()">Crafting brand identities, social media visuals, and print designs that speak louder than words — with intention, clarity, and care.</textarea></div>
+            </div></div>
+            <div class="ac"><div class="ac-head" onclick="toggleAc(this)"><div class="ac-head-left"><svg viewBox="0 0 16 16"><rect x="2" y="5" width="5" height="3" rx="1"/><rect x="9" y="5" width="5" height="3" rx="1"/></svg><span class="ac-title">Buttons & Badges</span></div><span class="ac-arrow">▾</span></div>
+            <div class="ac-body">
+              <div class="field-row"><div class="field"><label>Button 1 Label</label><input type="text" id="h-btn1" oninput="D.hero.btn1=this.value;autoSave()" value="View Works →"></div><div class="field"><label>Button 1 Link</label><input type="text" oninput="D.hero.btn1Link=this.value;autoSave()" value="#works"></div></div>
+              <div class="field-row"><div class="field"><label>Button 2 Label</label><input type="text" id="h-btn2" oninput="D.hero.btn2=this.value;autoSave()" value="Let's Talk"></div><div class="field"><label>Button 2 Link</label><input type="text" oninput="D.hero.btn2Link=this.value;autoSave()" value="#contact"></div></div>
+              <div class="field-row"><div class="field"><label>Status Badge</label><input type="text" id="h-status" oninput="D.hero.status=this.value;autoSave()" value="Available for Work"></div><div class="field"><label>Location Badge</label><input type="text" id="h-loc" oninput="D.hero.locationBadge=this.value;autoSave()" value="Khulna, Bangladesh"></div></div>
+            </div></div>
+          </div>
+          <div class="tab-pane" id="tab-hero-bg">
+            <div class="grid-2" style="margin-bottom:14px">
+              <div class="card">
+                <div class="card-label">Hero Image Upload</div>
+                <div class="img-drop" id="hero-drop-zone"><input type="file" accept="image/*" onchange="handleImgUpload(this,'heroImg')"><div class="img-drop-ico">🖼</div><div class="img-drop-text">Click or drag to upload hero image</div><div class="img-drop-hint">PNG, JPG, WebP — 1920×1080 recommended</div></div>
+                <div class="img-preview-wrap" id="hero-img-pw" style="display:none"><img id="hero-img-prev" src="" style="width:100%;max-height:160px;object-fit:cover;border-radius:4px"><button class="rm-img" onclick="removeImg('heroImg')">✕</button></div>
+              </div>
+              <div class="card">
+                <div class="card-label">Live Preview</div>
+                <div id="hero-live-preview" style="width:100%;height:160px;border-radius:4px;background:var(--bg3);border:1px solid var(--border);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center">
+                  <div id="hlp-img" style="position:absolute;inset:0;background-size:cover;background-position:center;transition:filter .3s,transform .3s"></div>
+                  <div id="hlp-ov" style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(7,8,12,.15),rgba(7,8,12,.65))"></div>
+                  <div style="position:relative;z-index:1;text-align:center;padding:12px">
+                    <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:#f0eee8;line-height:1">Beyond <em style="font-style:italic;color:#e8c97a">Visuals.</em></div>
+                    <div style="font-size:9px;color:rgba(240,238,232,.5);margin-top:4px;letter-spacing:.1em">PREVIEW</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-label">Image Blur Effect</div>
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+                  <span style="font-size:12px;color:var(--text2)">Blur Amount</span>
+                  <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent)" id="blur-val-display">0px</span>
+                </div>
+                <input type="range" min="0" max="20" value="0" step="0.5" id="hero-blur-range"
+                  oninput="D.hero.blur=parseFloat(this.value);document.getElementById('blur-val-display').textContent=this.value+'px';document.getElementById('hero-blur-num').value=this.value;updateHeroPreview();autoSave()">
+                <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+                  <button class="btn btn-ghost btn-xs" onclick="setHeroBlur(0)">None</button>
+                  <button class="btn btn-ghost btn-xs" onclick="setHeroBlur(2)">Subtle</button>
+                  <button class="btn btn-ghost btn-xs" onclick="setHeroBlur(5)">Medium</button>
+                  <button class="btn btn-ghost btn-xs" onclick="setHeroBlur(10)">Heavy</button>
+                  <button class="btn btn-ghost btn-xs" onclick="setHeroBlur(18)">Frosted</button>
+                </div>
+                <div style="margin-top:12px">
+                  <label>Manual value (px)</label>
+                  <input type="number" id="hero-blur-num" value="0" min="0" max="30" style="width:100px" oninput="D.hero.blur=parseFloat(this.value)||0;document.getElementById('hero-blur-range').value=this.value;document.getElementById('blur-val-display').textContent=this.value+'px';updateHeroPreview();autoSave()">
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-label">Overlay Opacity</div>
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+                  <span style="font-size:12px;color:var(--text2)">Darkness</span>
+                  <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent)" id="overlay-val-display">55%</span>
+                </div>
+                <input type="range" min="0" max="95" value="55" id="hero-overlay-range"
+                  oninput="D.hero.overlayOpacity=this.value/100;document.getElementById('overlay-val-display').textContent=this.value+'%';updateHeroPreview();autoSave()">
+                <div style="margin-top:14px"><div class="card-label" style="margin-bottom:8px">Image Position</div>
+                  <div class="field-row">
+                    <div class="field"><label>Horizontal %</label><input type="number" id="hero-pos-x" value="50" min="0" max="100" oninput="D.hero.imgX=this.value;updateHeroPreview();autoSave()"></div>
+                    <div class="field"><label>Vertical %</label><input type="number" id="hero-pos-y" value="30" min="0" max="100" oninput="D.hero.imgY=this.value;updateHeroPreview();autoSave()"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="card" style="margin-top:14px">
+              <div class="card-label">Quick Position Presets</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn btn-ghost btn-xs" onclick="setPosPreset(50,20)">Top Center</button>
+                <button class="btn btn-ghost btn-xs" onclick="setPosPreset(50,40)">Center</button>
+                <button class="btn btn-ghost btn-xs" onclick="setPosPreset(50,70)">Bottom Center</button>
+                <button class="btn btn-ghost btn-xs" onclick="setPosPreset(20,40)">Left Focus</button>
+                <button class="btn btn-ghost btn-xs" onclick="setPosPreset(80,40)">Right Focus</button>
+                <button class="btn btn-ghost btn-xs" onclick="setPosPreset(60,30)">Portrait Right</button>
+              </div>
+            </div>
+          </div>
+          <div class="tab-pane" id="tab-hero-anim">
+            <div class="card">
+              <div class="card-label">Hero Animations</div>
+              <div class="toggle-wrap"><div><div class="ti-name">Image Zoom</div><div class="ti-desc">Slow zoom-in on page load</div></div><label class="toggle"><input type="checkbox" checked id="t-herozoom" onchange="D.hero.anim.zoom=this.checked;autoSave()"><div class="t-track"></div><div class="t-thumb"></div></label></div>
+              <div class="toggle-wrap"><div><div class="ti-name">Text Slide-Up</div><div class="ti-desc">Headline letters animate in</div></div><label class="toggle"><input type="checkbox" checked id="t-textslide" onchange="D.hero.anim.textSlide=this.checked;autoSave()"><div class="t-track"></div><div class="t-thumb"></div></label></div>
+              <div class="toggle-wrap"><div><div class="ti-name">Parallax Scroll</div><div class="ti-desc">Hero image moves on scroll</div></div><label class="toggle"><input type="checkbox" checked id="t-parallax" onchange="D.hero.anim.parallax=this.checked;autoSave()"><div class="t-track"></div><div class="t-thumb"></div></label></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ ABOUT ══ -->
+        <div class="page" id="page-about">
+          <div class="page-header"><div><div class="page-title">About Section</div><div class="page-sub">Edit intro text, paragraphs, and statistics</div></div><div class="page-actions"><button class="btn btn-accent btn-sm" onclick="saveAll()">Save ✓</button></div></div>
+          <div class="grid-2">
+            <div>
+              <div class="ac open"><div class="ac-head" onclick="toggleAc(this)"><div class="ac-head-left"><svg viewBox="0 0 16 16"><line x1="2" y1="4" x2="14" y2="4"/><line x1="2" y1="8" x2="14" y2="8"/><line x1="2" y1="12" x2="9" y2="12"/></svg><span class="ac-title">Text Content</span></div><span class="ac-arrow">▾</span></div>
+              <div class="ac-body">
+                <div class="field"><label>Intro Statement (large text)</label><textarea id="ab-intro" rows="3" oninput="D.about.intro=this.value;autoSave()">I'm Alfahat Badhon, a graphic designer who combines creativity with strategy to craft meaningful, story-driven visual experiences.</textarea></div>
+                <div class="field"><label>Paragraph 1</label><textarea id="ab-p1" rows="3" oninput="D.about.p1=this.value;autoSave()">Design is not just how something looks — it's how it communicates, how it feels, and how it connects with people on a deeper level.</textarea></div>
+                <div class="field"><label>Paragraph 2</label><textarea id="ab-p2" rows="3" oninput="D.about.p2=this.value;autoSave()">With expertise in brand identity, social media design, and print, I bring a thoughtful, research-driven approach to every project.</textarea></div>
+              </div></div>
+              <div class="card" style="margin-top:6px">
+                <div class="card-label">About Image</div>
+                <div class="img-drop"><input type="file" accept="image/*" onchange="handleImgUpload(this,'aboutImg')"><div class="img-drop-ico">🖼</div><div class="img-drop-text">Click to upload about image</div></div>
+                <div class="img-preview-wrap" id="about-img-pw" style="display:none"><img id="about-img-prev" src=""><button class="rm-img" onclick="removeImg('aboutImg')">✕</button></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-label">Statistics</div>
+              <div id="stats-editor"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ SKILLS ══ -->
+        <div class="page" id="page-skills">
+          <div class="page-header"><div><div class="page-title">Skills Manager</div><div class="page-sub">Add, edit, and reorder your skills & services</div></div><div class="page-actions"><button class="btn btn-accent btn-sm" onclick="addSkill()">+ Add Skill</button></div></div>
+          <div class="card"><div id="skills-list"></div></div>
+        </div>
+
+        <!-- ══ PROJECTS ══ -->
+        <div class="page" id="page-projects">
+          <div class="page-header"><div><div class="page-title">Projects Manager</div><div class="page-sub">Add, edit, reorder, and manage portfolio projects</div></div><div class="page-actions"><button class="btn btn-accent btn-sm" onclick="D.editingProject=-1;openModal('project-modal')">+ New Project</button></div></div>
+          <div class="card"><div id="projects-list"></div></div>
+        </div>
+
+        <!-- ══ ACTIVITIES ══ -->
+        <div class="page" id="page-activities">
+          <div class="page-header"><div><div class="page-title">Activities</div><div class="page-sub">Timeline of your work history and achievements</div></div><div class="page-actions"><button class="btn btn-accent btn-sm" onclick="addActivity()">+ Add Activity</button></div></div>
+          <div id="activities-list"></div>
+        </div>
+
+        <!-- ══ TESTIMONIALS ══ -->
+        <div class="page" id="page-testimonials">
+          <div class="page-header"><div><div class="page-title">Testimonials</div><div class="page-sub">Client reviews and social proof</div></div><div class="page-actions"><button class="btn btn-accent btn-sm" onclick="addTestimonial()">+ Add Review</button></div></div>
+          <div id="testimonials-list"></div>
+        </div>
+
+        <!-- ══ NAVIGATION ══ -->
+        <div class="page" id="page-navigation">
+          <div class="page-header"><div><div class="page-title">Navigation Menu</div><div class="page-sub">Manage nav links and logo</div></div><div class="page-actions"><button class="btn btn-accent btn-sm" onclick="addNavItem()">+ Add Link</button></div></div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-label">Nav Links</div>
+              <div id="nav-list"></div>
+            </div>
+            <div class="card">
+              <div class="card-label">Logo</div>
+              <div class="field"><label>Logo Text</label><input type="text" id="nav-logo" value="ALFAHAT.CO" oninput="D.nav.logo=this.value;autoSave()"></div>
+              <div class="hint">The last word/suffix will be highlighted in accent color.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ SECTION ORDER ══ -->
+        <div class="page" id="page-section-order">
+          <div class="page-header"><div><div class="page-title">Section Order</div><div class="page-sub">Drag to reorder sections on your portfolio</div></div></div>
+          <div class="card"><div class="section-order-list" id="section-order-list"></div></div>
+        </div>
+
+        <!-- ══ SOCIAL ══ -->
+        <div class="page" id="page-social">
+          <div class="page-header"><div><div class="page-title">Social Links</div><div class="page-sub">Manage your social media profiles</div></div><div class="page-actions"><button class="btn btn-accent btn-sm" onclick="addSocial()">+ Add Link</button></div></div>
+          <div class="card"><div id="social-list"></div></div>
+        </div>
+
+        <!-- ══ FOOTER ══ -->
+        <div class="page" id="page-footer">
+          <div class="page-header"><div><div class="page-title">Footer Settings</div><div class="page-sub">Edit footer text, CTA, and copyright</div></div><div class="page-actions"><button class="btn btn-accent btn-sm" onclick="saveAll()">Save ✓</button></div></div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-label">Footer Info</div>
+              <div class="field"><label>Footer Logo Text</label><input type="text" id="ft-logo" value="ALFAHAT BADHON" oninput="D.footer.logo=this.value;autoSave()"></div>
+              <div class="field"><label>Tagline</label><input type="text" id="ft-sub" value="Graphic Designer · Khulna, Bangladesh" oninput="D.footer.sub=this.value;autoSave()"></div>
+              <div class="field"><label>Copyright</label><input type="text" id="ft-copy" value="© 2025 Alfahat Badhon. All Rights Reserved." oninput="D.footer.copyright=this.value;autoSave()"></div>
+            </div>
+            <div class="card">
+              <div class="card-label">CTA Section</div>
+              <div class="field"><label>CTA Label</label><input type="text" id="cta-lbl" value="Let's Work Together" oninput="D.footer.ctaLabel=this.value;autoSave()"></div>
+              <div class="field"><label>CTA Title</label><textarea id="cta-title" rows="2" oninput="D.footer.ctaTitle=this.value;autoSave()">Let's Create
+Something Great.</textarea></div>
+              <div class="field-row">
+                <div class="field"><label>Button Text</label><input type="text" id="cta-btn" value="Get in Touch →" oninput="D.footer.ctaBtn=this.value;autoSave()"></div>
+                <div class="field"><label>Contact Email</label><input type="email" id="cta-email" value="alfahat.badhon@gmail.com" oninput="D.footer.email=this.value;autoSave()"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ DESIGN ══ -->
+        <div class="page" id="page-design">
+          <div class="page-header"><div><div class="page-title">Design System</div><div class="page-sub">Colors, typography, spacing, and layout</div></div><div class="page-actions"><button class="btn btn-ghost btn-sm" onclick="resetDesign()">Reset</button><button class="btn btn-accent btn-sm" onclick="saveAll()">Save ✓</button></div></div>
+          <div class="tab-bar">
+            <div class="tab active" onclick="switchTab(this,'design-colors')">Colors</div>
+            <div class="tab" onclick="switchTab(this,'design-type')">Typography</div>
+            <div class="tab" onclick="switchTab(this,'design-layout')">Layout</div>
+          </div>
+          <div class="tab-pane active" id="tab-design-colors">
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-label">Background Colors</div>
+                <div id="color-bg-group"></div>
+              </div>
+              <div class="card">
+                <div class="card-label">Accent & Text</div>
+                <div id="color-accent-group"></div>
+              </div>
+            </div>
+          </div>
+          <div class="tab-pane" id="tab-design-type">
+            <div class="card">
+              <div class="card-label">Font Settings</div>
+              <div class="field-row3">
+                <div class="field"><label>Display Font</label><input type="text" value="Bebas Neue" oninput="D.design.fontDisplay=this.value;autoSave()"></div>
+                <div class="field"><label>Body Font</label><input type="text" value="DM Sans" oninput="D.design.fontBody=this.value;autoSave()"></div>
+                <div class="field"><label>Hero Size</label><input type="text" value="clamp(52px,8.5vw,118px)" oninput="D.design.heroSize=this.value;autoSave()"></div>
+              </div>
+            </div>
+          </div>
+          <div class="tab-pane" id="tab-design-layout">
+            <div class="card">
+              <div class="card-label">Spacing & Layout</div>
+              <div class="field-row3">
+                <div class="field"><label>Section Padding</label><input type="text" value="100px" oninput="D.design.sectionPad=this.value;autoSave()"></div>
+                <div class="field"><label>Side Padding</label><input type="text" value="64px" oninput="D.design.sidePad=this.value;autoSave()"></div>
+                <div class="field"><label>Max Width</label><input type="text" value="1440px" oninput="D.design.maxW=this.value;autoSave()"></div>
+              </div>
+              <div class="field-row3">
+                <div class="field"><label>Border Radius</label><input type="text" value="0px" oninput="D.design.radius=this.value;autoSave()"></div>
+                <div class="field"><label>Button Padding</label><input type="text" value="13px 28px" oninput="D.design.btnPad=this.value;autoSave()"></div>
+                <div class="field"><label>Transition</label><input type="text" value="0.3s" oninput="D.design.transition=this.value;autoSave()"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ THEME ══ -->
+        <div class="page" id="page-theme">
+          <div class="page-header"><div><div class="page-title">Theme Manager</div><div class="page-sub">Apply preset themes or save your own</div></div></div>
+          <div class="grid-3" id="theme-cards" style="margin-bottom:16px"></div>
+          <div class="card">
+            <div class="card-label">Save as New Theme</div>
+            <div class="field-row">
+              <div class="field"><label>Theme Name</label><input type="text" id="new-theme-name" placeholder="My Custom Theme"></div>
+              <div class="field" style="display:flex;align-items:flex-end"><button class="btn btn-accent btn-sm" onclick="saveAsNewTheme()">Save Theme</button></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ ANIMATIONS ══ -->
+        <div class="page" id="page-animations">
+          <div class="page-header"><div><div class="page-title">Animation Controls</div><div class="page-sub">Toggle portfolio effects and animations</div></div><div class="page-actions"><button class="btn btn-accent btn-sm" onclick="saveAll()">Save ✓</button></div></div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-label">Global Effects</div>
+              <div class="toggle-wrap"><div><div class="ti-name">Scroll Reveal</div><div class="ti-desc">Fade elements in on scroll</div></div><label class="toggle"><input type="checkbox" checked onchange="D.anim.scrollReveal=this.checked;autoSave()"><div class="t-track"></div><div class="t-thumb"></div></label></div>
+              <div class="toggle-wrap"><div><div class="ti-name">Custom Cursor</div><div class="ti-desc">Gold dot cursor effect</div></div><label class="toggle"><input type="checkbox" checked onchange="D.anim.cursor=this.checked;autoSave()"><div class="t-track"></div><div class="t-thumb"></div></label></div>
+              <div class="toggle-wrap"><div><div class="ti-name">Parallax on Scroll</div><div class="ti-desc">Image moves on scroll</div></div><label class="toggle"><input type="checkbox" checked onchange="D.anim.parallax=this.checked;autoSave()"><div class="t-track"></div><div class="t-thumb"></div></label></div>
+              <div class="toggle-wrap"><div><div class="ti-name">Marquee Ticker</div><div class="ti-desc">Scrolling text strip</div></div><label class="toggle"><input type="checkbox" checked onchange="D.anim.marquee=this.checked;autoSave()"><div class="t-track"></div><div class="t-thumb"></div></label></div>
+              <div class="toggle-wrap"><div><div class="ti-name">Number Count-Up</div><div class="ti-desc">Stats animate on scroll</div></div><label class="toggle"><input type="checkbox" checked onchange="D.anim.countup=this.checked;autoSave()"><div class="t-track"></div><div class="t-thumb"></div></label></div>
+            </div>
+            <div class="card">
+              <div class="card-label">Parallax Intensity</div>
+              <label>Scroll speed: <span id="par-val">0.4</span></label>
+              <input type="range" min="1" max="10" value="4" oninput="D.anim.parallaxInt=this.value;document.getElementById('par-val').textContent=(this.value/10).toFixed(1);autoSave()" style="margin-top:10px">
+              <div class="hint" style="margin-top:10px">Higher values = more dramatic parallax effect</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ CUSTOM CODE ══ -->
+        <div class="page" id="page-custom-code">
+          <div class="page-header"><div><div class="page-title">Custom Code</div><div class="page-sub">Inject custom CSS and JavaScript into your portfolio</div></div><div class="page-actions"><button class="btn btn-accent btn-sm" onclick="saveAll()">Save ✓</button></div></div>
+          <div class="grid-2">
+            <div class="card"><div class="card-label">Custom CSS</div><textarea class="code-area" id="custom-css" placeholder="/* Your custom styles */" oninput="D.code.css=this.value;autoSave()"></textarea></div>
+            <div class="card"><div class="card-label">Custom JavaScript</div><textarea class="code-area" id="custom-js" placeholder="// Your custom scripts" oninput="D.code.js=this.value;autoSave()"></textarea></div>
+          </div>
+        </div>
+
+        <!-- ══ MEDIA ══ -->
+        <div class="page" id="page-media">
+          <div class="page-header"><div><div class="page-title">Media Library</div><div class="page-sub" id="media-count">0 files</div></div><div class="page-actions"><label class="btn btn-accent btn-sm" style="cursor:pointer">+ Upload<input type="file" accept="image/*" multiple style="display:none" onchange="handleMediaUpload(this)"></label><button class="btn btn-danger btn-sm" onclick="deleteSelectedMedia()">Delete Selected</button></div></div>
+          <div class="card">
+            <div class="field" style="margin-bottom:16px"><input type="text" placeholder="Search files…" oninput="filterMedia(this.value)"></div>
+            <div class="media-grid" id="media-grid"></div>
+          </div>
+        </div>
+
+        <!-- ══ SEO ══ -->
+        <div class="page" id="page-seo">
+          <div class="page-header"><div><div class="page-title">SEO Settings</div><div class="page-sub">Meta tags and search engine optimization</div></div><div class="page-actions"><button class="btn btn-accent btn-sm" onclick="saveAll()">Save ✓</button></div></div>
+          <div class="card">
+            <div class="field"><label>Page Title</label><input type="text" id="seo-title" value="Alfahat Badhon — Graphic Designer" oninput="D.seo.title=this.value;autoSave()"></div>
+            <div class="field"><label>Meta Description</label><textarea id="seo-desc" rows="3" oninput="D.seo.desc=this.value;autoSave()">Alfahat Badhon is a graphic designer from Khulna, Bangladesh specializing in brand identity, social media design, and print.</textarea></div>
+            <div class="field"><label>Keywords</label><input type="text" id="seo-keywords" value="graphic designer, brand identity, Khulna, Bangladesh" oninput="D.seo.keywords=this.value;autoSave()"></div>
+          </div>
+        </div>
+
+        <!-- ══ CONTACT SETTINGS ══ -->
+        <div class="page" id="page-contact-settings">
+          <div class="page-header"><div><div class="page-title">Contact Settings</div><div class="page-sub">Configure contact information and form</div></div><div class="page-actions"><button class="btn btn-accent btn-sm" onclick="saveAll()">Save ✓</button></div></div>
+          <div class="card">
+            <div class="field-row">
+              <div class="field"><label>Contact Email</label><input type="email" id="ct-email" value="alfahat.badhon@gmail.com" oninput="D.contact.email=this.value;autoSave()"></div>
+              <div class="field"><label>Location</label><input type="text" id="ct-location" value="Khulna, Bangladesh" oninput="D.contact.location=this.value;autoSave()"></div>
+            </div>
+            <div class="sec-divider">Options</div>
+            <div class="toggle-wrap"><div><div class="ti-name">Show Contact Form</div><div class="ti-desc">Display form on portfolio</div></div><label class="toggle"><input type="checkbox" onchange="D.contact.showForm=this.checked;autoSave()"><div class="t-track"></div><div class="t-thumb"></div></label></div>
+          </div>
+        </div>
+
+        <!-- ══ ANALYTICS ══ -->
+        <div class="page" id="page-analytics">
+          <div class="page-header"><div><div class="page-title">Analytics</div><div class="page-sub">Portfolio performance overview (demo data)</div></div></div>
+          <div class="grid-2" style="margin-bottom:14px">
+            <div class="card">
+              <div class="card-label">Weekly Visitors</div>
+              <div class="bar-chart" id="analytics-chart"></div>
+            </div>
+            <div class="card">
+              <div class="card-label">Traffic Sources</div>
+              <div id="traffic-sources" style="display:flex;flex-direction:column;gap:10px;margin-top:4px"></div>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="stat-card"><div class="stat-num" style="color:var(--blue)">1.2k</div><div class="stat-lbl">Total Visits</div></div>
+            <div class="stat-card"><div class="stat-num" style="color:var(--green)">3m 24s</div><div class="stat-lbl">Avg. Session</div></div>
+            <div class="stat-card"><div class="stat-num" style="color:var(--purple)">68%</div><div class="stat-lbl">Return Rate</div></div>
+          </div>
+        </div>
+
+        <!-- ══ BACKUP ══ -->
+        <div class="page" id="page-backup">
+          <div class="page-header"><div><div class="page-title">Backup & Restore</div><div class="page-sub">Export and import your portfolio data</div></div></div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-label">Export Backup</div>
+              <p style="font-size:13px;color:var(--text2);margin-bottom:16px;line-height:1.6">Download a complete JSON backup of all your content, settings, and images.</p>
+              <button class="btn btn-accent btn-sm" onclick="exportBackup()">Download Backup</button>
+            </div>
+            <div class="card">
+              <div class="card-label">Restore Backup</div>
+              <p style="font-size:13px;color:var(--text2);margin-bottom:16px;line-height:1.6">Upload a previously saved backup JSON file to restore your data.</p>
+              <label class="btn btn-ghost btn-sm" style="cursor:pointer">Import JSON<input type="file" accept=".json" style="display:none" onchange="importBackup(this)"></label>
+            </div>
+          </div>
+          <div class="card" style="margin-top:14px;border-color:rgba(248,113,113,.15)">
+            <div class="card-label" style="color:var(--red)">Danger Zone</div>
+            <div style="display:flex;align-items:center;justify-content:space-between">
+              <div><div style="font-size:13px;color:var(--text)">Reset All Data</div><div style="font-size:11px;color:var(--muted);margin-top:2px">Permanently erase all content and settings</div></div>
+              <button class="btn btn-danger btn-sm" onclick="resetAll()">Reset Everything</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ SITE SETTINGS ══ -->
+        <div class="page" id="page-site-settings">
+          <div class="page-header"><div><div class="page-title">Site Settings</div><div class="page-sub">Global portfolio configuration</div></div><div class="page-actions"><button class="btn btn-accent btn-sm" onclick="saveAll()">Save ✓</button></div></div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-label">Basic Info</div>
+              <div class="field"><label>Site Name</label><input type="text" id="ss-name" value="Alfahat Badhon" oninput="D.site.name=this.value;autoSave()"></div>
+              <div class="field"><label>Tagline</label><input type="text" id="ss-tagline" value="Graphic Designer" oninput="D.site.tagline=this.value;autoSave()"></div>
+              <div class="field"><label>Logo Text</label><input type="text" id="ss-logo" value="ALFAHAT.CO" oninput="D.nav.logo=this.value;autoSave()"></div>
+            </div>
+            <div class="card">
+              <div class="card-label">Sections Visibility</div>
+              <div class="toggle-wrap"><div><div class="ti-name">Show Marquee Ticker</div></div><label class="toggle"><input type="checkbox" checked onchange="D.anim.marquee=this.checked;autoSave()"><div class="t-track"></div><div class="t-thumb"></div></label></div>
+              <div class="toggle-wrap"><div><div class="ti-name">Show Process Section</div></div><label class="toggle"><input type="checkbox" checked onchange="D.site.showProcess=this.checked;autoSave()"><div class="t-track"></div><div class="t-thumb"></div></label></div>
+              <div class="toggle-wrap"><div><div class="ti-name">Show Blog Section</div></div><label class="toggle"><input type="checkbox" onchange="D.site.showBlog=this.checked;autoSave()"><div class="t-track"></div><div class="t-thumb"></div></label></div>
+              <div class="toggle-wrap"><div><div class="ti-name">Show Pricing Section</div></div><label class="toggle"><input type="checkbox" onchange="D.site.showPricing=this.checked;autoSave()"><div class="t-track"></div><div class="t-thumb"></div></label></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ ADMIN SETTINGS ══ -->
+        <div class="page" id="page-admin-settings">
+          <div class="page-header"><div><div class="page-title">Admin Settings</div><div class="page-sub">Preferences and account security</div></div></div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-label">Preferences</div>
+              <div class="toggle-wrap"><div><div class="ti-name">Compact Sidebar</div></div><label class="toggle"><input type="checkbox" id="pref-compact" onchange="document.getElementById('sidebar').classList.toggle('collapsed',this.checked)"><div class="t-track"></div><div class="t-thumb"></div></label></div>
+              <div class="toggle-wrap"><div><div class="ti-name">Auto-Save</div><div class="ti-desc">Save changes automatically</div></div><label class="toggle"><input type="checkbox" checked><div class="t-track"></div><div class="t-thumb"></div></label></div>
+            </div>
+            <div class="card">
+              <div class="card-label">Change Password</div>
+              <div class="field"><label>Current Password</label><input type="password" id="pw-cur" placeholder="••••••••"></div>
+              <div class="field"><label>New Password</label><input type="password" id="pw-new" placeholder="••••••••"></div>
+              <div class="field"><label>Confirm Password</label><input type="password" id="pw-con" placeholder="••••••••"></div>
+              <button class="btn btn-accent btn-sm" onclick="changePassword()">Update Password</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ PAGES ══ -->
+        <div class="page" id="page-pages">
+          <div class="page-header"><div><div class="page-title">Pages Manager</div><div class="page-sub">Manage site pages</div></div><div class="page-actions"><button class="btn btn-accent btn-sm" onclick="addPage()">+ New Page</button></div></div>
+          <div class="card"><div id="pages-list"></div></div>
+        </div>
+
+      </div><!-- end content-area -->
+    </div><!-- end main -->
+  </div><!-- end app-body -->
+</div><!-- end app -->
+
+<!-- ══ PROJECT MODAL ══ -->
+<div class="modal-overlay" id="project-modal-overlay">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="proj-modal-title">New Project</div>
+      <button class="modal-close" onclick="closeModal('project-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field-row"><div class="field"><label>Number</label><input type="text" id="pm-num" placeholder="01"></div><div class="field"><label>Tag / Category</label><input type="text" id="pm-tag" placeholder="Brand Identity"></div></div>
+      <div class="field"><label>Project Name</label><input type="text" id="pm-name" placeholder="Project Name"></div>
+      <div class="field"><label>Description</label><textarea id="pm-desc" rows="2" placeholder="Short project description"></textarea></div>
+      <div class="field"><label>Project Link (optional)</label><input type="url" id="pm-link" placeholder="https://"></div>
+      <div class="field"><label>Tags</label>
+        <div class="tag-cloud" id="pm-tags-cloud"></div>
+        <div class="tag-add-row"><input type="text" id="pm-tag-inp" placeholder="Add tag…"><button class="btn btn-ghost btn-xs" onclick="addPmTag()">Add</button></div>
+      </div>
+      <div class="field"><label>Project Image</label>
+        <div class="img-drop"><input type="file" accept="image/*" onchange="handleImgUpload(this,'pmImg')"><div class="img-drop-ico">🖼</div><div class="img-drop-text">Upload project thumbnail</div></div>
+        <div class="img-preview-wrap" id="pm-img-pw" style="display:none"><img id="pm-img-prev" src=""><button class="rm-img" onclick="D.pmImgTmp='';document.getElementById('pm-img-pw').style.display='none'">✕</button></div>
+      </div>
+      <div class="toggle-wrap"><div class="ti-name">Featured (large card)</div><label class="toggle"><input type="checkbox" id="pm-featured"><div class="t-track"></div><div class="t-thumb"></div></label></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('project-modal')">Cancel</button>
+      <button class="btn btn-accent btn-sm" onclick="saveProject()">Save Project</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TOAST ══ -->
+<div class="toast" id="toast"><div class="t-dot" id="t-dot"></div><div class="t-msg" id="t-msg">Saved</div></div>
+
+<script>
+// ════════════════════════════════════════════════
+//  DATA STORE
+// ════════════════════════════════════════════════
+const D = {
+  name:"Alfahat Badhon", jobTitle:"Graphic Designer", email:"alfahat.badhon@gmail.com", location:"Khulna, Bangladesh",
+  heroImgB64:"",
+  hero:{
+    line1:"Beyond",line2:"Visuals.",line3:"Built with",line4:"Vision.",
+    eyebrow:"Graphic Designer & Visual Storyteller",
+    desc:"Crafting brand identities, social media visuals, and print designs that speak louder than words — with intention, clarity, and care.",
+    btn1:"View Works →",btn1Link:"#works",btn2:"Let's Talk",btn2Link:"#contact",
+    status:"Available for Work",locationBadge:"Khulna, Bangladesh",
+    bgType:"image",imgX:"50",imgY:"30",overlayOpacity:.55,blur:0,
+    anim:{zoom:true,textSlide:true,parallax:true,speed:"normal"}
+  },
+  about:{
+    intro:"I'm Alfahat Badhon, a graphic designer who combines creativity with strategy to craft meaningful, story-driven visual experiences.",
+    p1:"Design is not just how something looks — it's how it communicates, how it feels, and how it connects with people on a deeper level.",
+    p2:"With expertise in brand identity, social media design, and print, I bring a thoughtful, research-driven approach to every project.",
+    stats:[{val:"50+",lbl:"Projects"},{val:"3+",lbl:"Years Exp."},{val:"100%",lbl:"Satisfaction"},{val:"30+",lbl:"Clients"}],
+    aboutImgB64:""
+  },
+  skills:[
+    {ico:"◈",name:"Brand Identity",desc:"Logo, color systems, and visual identity"},
+    {ico:"◉",name:"Social Media Design",desc:"Feed design, story kits, and templates"},
+    {ico:"▣",name:"Print Design",desc:"Packaging, brochures, and stationery"},
+    {ico:"◆",name:"Typography",desc:"Type hierarchy and font pairing"},
+    {ico:"⬡",name:"Visual Strategy",desc:"Research-driven design approach"},
+    {ico:"◐",name:"Creative Direction",desc:"Art direction and visual storytelling"}
+  ],
+  projects:[
+    {num:"01",name:"Lumina Studio",desc:"Complete brand identity for a creative agency",tag:"Brand Identity",link:"",tags:["Branding","Logo"],featured:true,img:""},
+    {num:"02",name:"Nexus Digital",desc:"Social media design system & templates",tag:"Social Media",link:"",tags:["Social","Templates"],featured:false,img:""},
+    {num:"03",name:"Terra Naturals",desc:"Packaging & print collateral design",tag:"Print Design",link:"",tags:["Print","Packaging"],featured:false,img:""}
+  ],
+  activities:[
+    {year:"2024",title:"Brand Identity for Lumina",desc:"Full brand overhaul including logo, system, and guidelines"},
+    {year:"2024",title:"Social Media Kit — Nexus",desc:"Complete IG & FB template system"},
+    {year:"2023",title:"Terra Packaging Design",desc:"Product packaging for organic skincare brand"}
+  ],
+  testimonials:[
+    {name:"Sadia Rahman",role:"Founder, Lumina Studio",text:"Working with Alfahat felt like having a creative partner who truly understood our vision. The brand identity was stunning, strategic, and exactly what we needed."},
+    {name:"Rafiq Hossain",role:"Marketing Lead",text:"The social media templates were cohesive and creative. Engagement doubled in the first month."},
+    {name:"Nusrat Jahan",role:"Founder at Terra",text:"Our packaging design turned heads on shelves. Alfahat brought creativity and strategy together beautifully."}
+  ],
+  nav:{logo:"ALFAHAT.CO",items:[{label:"About",href:"#about"},{label:"Works",href:"#works"},{label:"Services",href:"#services"},{label:"Contact",href:"#contact"}]},
+  social:[
+    {platform:"Instagram",icon:"📸",url:"https://instagram.com"},
+    {platform:"Behance",icon:"🅱",url:"https://behance.net"},
+    {platform:"LinkedIn",icon:"💼",url:"https://linkedin.com"},
+    {platform:"Facebook",icon:"📘",url:"https://facebook.com"},
+    {platform:"Twitter/X",icon:"🐦",url:"https://x.com"}
+  ],
+  pages:[{title:"Home",slug:"/",type:"built-in"},{title:"Works",slug:"/works",type:"built-in"},{title:"About",slug:"/about",type:"built-in"},{title:"Contact",slug:"/contact",type:"built-in"}],
+  sectionOrder:["hero","about","skills","works","services","process","testimonials","contact"],
+  footer:{logo:"ALFAHAT BADHON",sub:"Graphic Designer · Khulna, Bangladesh",copyright:"© 2025 Alfahat Badhon. All Rights Reserved.",ctaLabel:"Let's Work Together",ctaTitle:"Let's Create\nSomething Great.",ctaBtn:"Get in Touch →",email:"alfahat.badhon@gmail.com"},
+  seo:{title:"Alfahat Badhon — Graphic Designer",desc:"Alfahat Badhon is a graphic designer from Khulna, Bangladesh specializing in brand identity, social media design, and print.",keywords:"graphic designer, brand identity, Khulna"},
+  contact:{email:"alfahat.badhon@gmail.com",location:"Khulna, Bangladesh",showForm:false},
+  design:{
+    bg:"#070709",bg2:"#0c0c10",surface:"#16161c",border:"#222230",
+    accent:"#c9a96e",accent2:"#e8d5b0",text:"#ede9e1",muted:"#4a4850",
+    fontDisplay:"Bebas Neue",fontBody:"DM Sans",
+    heroSize:"clamp(52px,8.5vw,118px)",sectionSize:"clamp(44px,6vw,80px)",bodySize:"13px",
+    lsHead:".025em",sectionPad:"100px",sidePad:"64px",maxW:"1440px",
+    cardGap:"2px",cardPad:"28px",radius:"0px",
+    btnBg:"#c9a96e",btnTxt:"#070709",btnPad:"13px 28px",btnRadius:"0px",
+    shadow:"none",transition:"0.3s"
+  },
+  themes:[
+    {name:"Dark Gold",key:"dark-gold",colors:{bg:"#070709",bg2:"#0c0c10",surface:"#16161c",border:"#222230",accent:"#c9a96e",accent2:"#e8d5b0",text:"#ede9e1",muted:"#4a4850"}},
+    {name:"Dark Blue",key:"dark-blue",colors:{bg:"#060810",bg2:"#0d1020",surface:"#12162a",border:"#1e2238",accent:"#5a9fff",accent2:"#a0c8ff",text:"#e8eef8",muted:"#4a5068"}},
+    {name:"Dark Rose",key:"dark-rose",colors:{bg:"#090608",bg2:"#120d10",surface:"#1a1018",border:"#241820",accent:"#e07090",accent2:"#f0a0b8",text:"#f0e8ec",muted:"#584850"}},
+    {name:"Dark Green",key:"dark-green",colors:{bg:"#060908",bg2:"#0c1210",surface:"#141e18",border:"#1c2820",accent:"#5abd80",accent2:"#90d8a8",text:"#e8f0ec",muted:"#486050"}},
+    {name:"Light",key:"light",colors:{bg:"#f8f6f2",bg2:"#f0ece4",surface:"#e8e2d8",border:"#d8d0c0",accent:"#c9a96e",accent2:"#8a6a3a",text:"#1a1814",muted:"#88806a"}},
+    {name:"Midnight",key:"midnight",colors:{bg:"#030305",bg2:"#07070e",surface:"#0e0e18",border:"#161628",accent:"#9b6dff",accent2:"#c5a8ff",text:"#eae8f5",muted:"#4a4868"}}
+  ],
+  anim:{scrollReveal:true,cursor:true,parallax:true,marquee:true,countup:true,svcHover:true,parallaxInt:4},
+  code:{css:"",js:""},
+  site:{name:"Alfahat Badhon",tagline:"Graphic Designer",showProcess:true,showBlog:false,showPricing:false},
+  media:[],
+  admin:{user:"admin",pass:"1234"},
+  activeTheme:"dark-gold",
+  editingProject:-1,
+  pmTags:[],
+  pmImgTmp:""
+};
+
+// ─── AUTH ───
+function doLogin(){
+  const u=document.getElementById('l-user').value;
+  const p=document.getElementById('l-pass').value;
+  if(u===D.admin.user&&p===D.admin.pass){
+    document.getElementById('login-screen').style.display='none';
+    const app=document.getElementById('app');
+    app.style.display='flex';
+    init();
+  } else {
+    showToast('Invalid credentials','error');
+    document.getElementById('l-pass').style.borderColor='var(--red)';
+    setTimeout(()=>document.getElementById('l-pass').style.borderColor='',1500);
+  }
+}
+document.getElementById('l-pass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+function logout(){
+  document.getElementById('app').style.display='none';
+  document.getElementById('login-screen').style.display='';
+  document.getElementById('l-pass').value='';
+}
+function changePassword(){
+  const cur=document.getElementById('pw-cur').value;
+  const nw=document.getElementById('pw-new').value;
+  const con=document.getElementById('pw-con').value;
+  if(cur!==D.admin.pass){showToast('Current password incorrect','error');return;}
+  if(nw!==con){showToast('Passwords do not match','error');return;}
+  if(nw.length<4){showToast('Password too short','error');return;}
+  D.admin.pass=nw;autoSave();showToast('Password updated ✓');
+  ['pw-cur','pw-new','pw-con'].forEach(id=>document.getElementById(id).value='');
+}
+
+// ─── NAVIGATION ───
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const pg=document.getElementById('page-'+id);
+  if(pg)pg.classList.add('active');
+  document.querySelectorAll('.nav-item[data-page="'+id+'"]').forEach(n=>n.classList.add('active'));
+  document.getElementById('breadcrumb').textContent=id.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+  if(id==='analytics')renderAnalytics();
+  if(id==='theme')renderThemeCards();
+  if(id==='media')renderMedia();
+  if(id==='about')renderStatsEditor();
+  if(id==='section-order')renderSectionOrder();
+  if(id==='design')renderColorGroups();
+  document.getElementById('content-area').scrollTop=0;
+}
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('collapsed')}
+
+// ─── TABS & ACCORDION ───
+function switchTab(el,paneId){
+  const bar=el.closest('.tab-bar');
+  bar.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  el.closest('.page').querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  const target=document.getElementById('tab-'+paneId);
+  if(target)target.classList.add('active');
+}
+function toggleAc(head){
+  const ac=head.closest('.ac');
+  ac.classList.toggle('open');
+  ac.querySelector('.ac-body').style.display=ac.classList.contains('open')?'block':'none';
+}
+
+// ─── SAVE / LOAD ───
+let saveTimer;
+function autoSave(){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{try{localStorage.setItem('alfahat_cms',JSON.stringify(D))}catch(e){}},600);
+}
+function saveAll(){
+  try{localStorage.setItem('alfahat_cms',JSON.stringify(D));showToast('All changes saved ✓');}catch(e){showToast('Save failed','error')}
+}
+function loadFromStorage(){
+  try{
+    const s=localStorage.getItem('alfahat_cms');
+    if(s){const sd=JSON.parse(s);Object.assign(D,sd);populateAllFields();}
+  }catch(e){}
+}
+function populateAllFields(){
+  setV('q-name',D.name);setV('q-jobtitle',D.jobTitle);setV('q-email',D.email);setV('q-location',D.location);
+  setV('h-l1',D.hero.line1);setV('h-l2',D.hero.line2);setV('h-l3',D.hero.line3);setV('h-l4',D.hero.line4);
+  setV('h-eye',D.hero.eyebrow);setV('h-desc',D.hero.desc);
+  setV('h-btn1',D.hero.btn1);setV('h-btn2',D.hero.btn2);setV('h-status',D.hero.status);setV('h-loc',D.hero.locationBadge);
+  if(D.heroImgB64)showImgPreview('hero-img-pw','hero-img-prev',D.heroImgB64);
+  setV('ab-intro',D.about.intro);setV('ab-p1',D.about.p1);setV('ab-p2',D.about.p2);
+  if(D.about.aboutImgB64)showImgPreview('about-img-pw','about-img-prev',D.about.aboutImgB64);
+  setV('nav-logo',D.nav.logo);
+  setV('ft-logo',D.footer.logo);setV('ft-sub',D.footer.sub);setV('ft-copy',D.footer.copyright);
+  setV('cta-lbl',D.footer.ctaLabel);setV('cta-title',D.footer.ctaTitle);setV('cta-btn',D.footer.ctaBtn);setV('cta-email',D.footer.email);
+  setV('seo-title',D.seo.title);setV('seo-desc',D.seo.desc);setV('seo-keywords',D.seo.keywords);
+  setV('ct-email',D.contact.email);setV('ct-location',D.contact.location);
+  setV('custom-css',D.code.css);setV('custom-js',D.code.js);
+  setV('ss-name',D.site.name);setV('ss-tagline',D.site.tagline);setV('ss-logo',D.nav.logo);
+  setC('t-herozoom',D.hero.anim.zoom);setC('t-textslide',D.hero.anim.textSlide);setC('t-parallax',D.hero.anim.parallax);
+  // restore hero image controls
+  if(D.hero.blur!==undefined){setV('hero-blur-range',D.hero.blur);setV('hero-blur-num',D.hero.blur);document.getElementById('blur-val-display')&&(document.getElementById('blur-val-display').textContent=D.hero.blur+'px');}
+  if(D.hero.imgX){setV('hero-pos-x',D.hero.imgX);}
+  if(D.hero.imgY){setV('hero-pos-y',D.hero.imgY);}
+  if(D.hero.overlayOpacity!==undefined){const r=document.getElementById('hero-overlay-range');if(r)r.value=Math.round(D.hero.overlayOpacity*100);const ov=document.getElementById('overlay-val-display');if(ov)ov.textContent=Math.round(D.hero.overlayOpacity*100)+'%';}
+  updateHeroPreview();
+  updateStats();
+}
+function setV(id,v){const e=document.getElementById(id);if(e&&v!==undefined)e.value=v}
+function setC(id,v){const e=document.getElementById(id);if(e&&v!==undefined)e.checked=!!v}
+function updateStats(){
+  document.getElementById('d-projects').textContent=D.projects.length;
+  document.getElementById('d-skills').textContent=D.skills.length;
+  document.getElementById('d-testi').textContent=D.testimonials.length;
+  document.getElementById('d-social').textContent=D.social.length;
+}
+
+// ─── STATS EDITOR ───
+function renderStatsEditor(){
+  const c=document.getElementById('stats-editor');if(!c)return;
+  c.innerHTML=D.about.stats.map((s,i)=>`
+    <div class="field-row" style="margin-bottom:10px">
+      <div class="field"><label>Value ${i+1}</label><input type="text" value="${s.val}" oninput="D.about.stats[${i}].val=this.value;autoSave()"></div>
+      <div class="field"><label>Label ${i+1}</label><input type="text" value="${s.lbl}" oninput="D.about.stats[${i}].lbl=this.value;autoSave()"></div>
+    </div>`).join('')+`<button class="btn btn-ghost btn-xs" onclick="D.about.stats.push({val:'0+',lbl:'New Stat'});renderStatsEditor();autoSave()">+ Add Stat</button>`;
+}
+
+// ─── SKILLS ───
+function renderSkills(){
+  const c=document.getElementById('skills-list');if(!c)return;
+  c.innerHTML=D.skills.length?D.skills.map((s,i)=>`
+    <div class="list-item">
+      <svg class="drag-handle" width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="4.5" cy="4" r="1" fill="currentColor"/><circle cx="9.5" cy="4" r="1" fill="currentColor"/><circle cx="4.5" cy="7" r="1" fill="currentColor"/><circle cx="9.5" cy="7" r="1" fill="currentColor"/><circle cx="4.5" cy="10" r="1" fill="currentColor"/><circle cx="9.5" cy="10" r="1" fill="currentColor"/></svg>
+      <div style="font-size:18px;width:26px;flex-shrink:0;text-align:center">${s.ico}</div>
+      <div class="li-info"><div class="li-name">${s.name}</div><div class="li-meta">${s.desc}</div></div>
+      <div class="li-actions">
+        <button class="btn btn-ghost btn-xs" onclick="editSkill(${i})">Edit</button>
+        <button class="btn btn-danger btn-xs" onclick="deleteSkill(${i})">✕</button>
+      </div>
+    </div>`).join(''):`<div class="empty-state"><p>No skills yet. Add your first skill!</p></div>`;
+  document.getElementById('d-skills').textContent=D.skills.length;
+}
+function addSkill(){
+  D.skills.push({ico:'◈',name:'New Skill',desc:'Skill description'});
+  renderSkills();autoSave();editSkill(D.skills.length-1);
+}
+function editSkill(i){
+  const s=D.skills[i];
+  const name=prompt('Skill name:',s.name);if(!name)return;
+  const ico=prompt('Icon (symbol/emoji):',s.ico)||s.ico;
+  const desc=prompt('Description:',s.desc)||s.desc;
+  D.skills[i]={ico,name,desc};renderSkills();autoSave();showToast('Skill updated ✓');
+}
+function deleteSkill(i){if(confirm('Delete this skill?')){D.skills.splice(i,1);renderSkills();autoSave();showToast('Skill deleted','error')}}
+
+// ─── PROJECTS ───
+function renderProjects(){
+  const c=document.getElementById('projects-list');if(!c)return;
+  c.innerHTML=D.projects.length?D.projects.map((p,i)=>`
+    <div class="list-item">
+      <svg class="drag-handle" width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="4.5" cy="4" r="1" fill="currentColor"/><circle cx="9.5" cy="4" r="1" fill="currentColor"/><circle cx="4.5" cy="7" r="1" fill="currentColor"/><circle cx="9.5" cy="7" r="1" fill="currentColor"/><circle cx="4.5" cy="10" r="1" fill="currentColor"/><circle cx="9.5" cy="10" r="1" fill="currentColor"/></svg>
+      <div class="proj-num">${p.num}</div>
+      <div class="li-info">
+        <div class="li-name">${p.name}${p.featured?'<span class="featured-badge">Featured</span>':''}</div>
+        <div class="li-meta">${p.desc} · <em style="color:var(--accent)">${p.tag}</em></div>
+      </div>
+      <div class="li-actions">
+        <button class="btn btn-ghost btn-xs" onclick="openEditProject(${i})">Edit</button>
+        <button class="btn btn-danger btn-xs" onclick="deleteProject(${i})">✕</button>
+      </div>
+    </div>`).join(''):`<div class="empty-state"><p>No projects yet. Add your first project!</p></div>`;
+  document.getElementById('d-projects').textContent=D.projects.length;
+}
+function openEditProject(i){
+  D.editingProject=i;
+  D.pmTags=[];D.pmImgTmp='';
+  const p=D.projects[i];
+  document.getElementById('proj-modal-title').textContent='Edit Project';
+  setV('pm-num',p.num);setV('pm-name',p.name);setV('pm-desc',p.desc);setV('pm-tag',p.tag);setV('pm-link',p.link||'');
+  document.getElementById('pm-featured').checked=p.featured||false;
+  D.pmTags=[...(p.tags||[])];renderPmTags();
+  if(p.img)showImgPreview('pm-img-pw','pm-img-prev',p.img);
+  else document.getElementById('pm-img-pw').style.display='none';
+  document.getElementById('project-modal-overlay').classList.add('open');
+}
+function saveProject(){
+  const idx=D.editingProject;
+  const existingImg=idx>=0?D.projects[idx].img||'':'';
+  const proj={
+    num:document.getElementById('pm-num').value,
+    name:document.getElementById('pm-name').value,
+    desc:document.getElementById('pm-desc').value,
+    tag:document.getElementById('pm-tag').value,
+    link:document.getElementById('pm-link').value,
+    featured:document.getElementById('pm-featured').checked,
+    tags:[...D.pmTags],
+    img:D.pmImgTmp||existingImg
+  };
+  if(!proj.name){showToast('Project name is required','error');return;}
+  if(idx>=0)D.projects[idx]=proj;
+  else D.projects.push(proj);
+  D.editingProject=-1;D.pmImgTmp='';
+  renderProjects();autoSave();closeModal('project-modal');showToast('Project saved ✓');
+}
+function deleteProject(i){if(confirm('Delete this project?')){D.projects.splice(i,1);renderProjects();autoSave();showToast('Project deleted','error')}}
+function renderPmTags(){
+  const c=document.getElementById('pm-tags-cloud');if(!c)return;
+  c.innerHTML=D.pmTags.map((t,i)=>`<div class="tag">${t}<button class="tag-del" onclick="D.pmTags.splice(${i},1);renderPmTags()">✕</button></div>`).join('');
+}
+function addPmTag(){
+  const inp=document.getElementById('pm-tag-inp');
+  const v=inp.value.trim();if(!v)return;
+  D.pmTags.push(v);inp.value='';renderPmTags();
+}
+
+// ─── ACTIVITIES ───
+function renderActivities(){
+  const c=document.getElementById('activities-list');if(!c)return;
+  c.innerHTML=D.activities.map((a,i)=>`
+    <div class="ac" style="margin-bottom:6px">
+      <div class="ac-head" onclick="toggleAc(this)">
+        <div class="ac-head-left">
+          <span style="font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--accent)">${a.year}</span>
+          <span class="ac-title" style="margin-left:4px">${a.title}</span>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <button class="btn btn-danger btn-xs" onclick="event.stopPropagation();deleteActivity(${i})">✕</button>
+          <span class="ac-arrow">▾</span>
+        </div>
+      </div>
+      <div class="ac-body">
+        <div class="field-row"><div class="field"><label>Year</label><input type="text" value="${a.year}" oninput="D.activities[${i}].year=this.value;autoSave()"></div><div class="field"><label>Title</label><input type="text" value="${a.title}" oninput="D.activities[${i}].title=this.value;autoSave()"></div></div>
+        <div class="field"><label>Description</label><textarea oninput="D.activities[${i}].desc=this.value;autoSave()">${a.desc}</textarea></div>
+      </div>
+    </div>`).join('');
+}
+function addActivity(){D.activities.unshift({year:'2025',title:'New Activity',desc:''});renderActivities();autoSave();showToast('Activity added');}
+function deleteActivity(i){if(confirm('Delete?')){D.activities.splice(i,1);renderActivities();autoSave();showToast('Deleted','error')}}
+
+// ─── TESTIMONIALS ───
+function renderTestimonials(){
+  const c=document.getElementById('testimonials-list');if(!c)return;
+  c.innerHTML=D.testimonials.map((t,i)=>`
+    <div class="ac" style="margin-bottom:6px">
+      <div class="ac-head" onclick="toggleAc(this)">
+        <div class="ac-head-left"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M2 3h12v8H9l-3 2v-2H2z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg><span class="ac-title">${t.name}</span><span class="ac-badge">${t.role}</span></div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <button class="btn btn-danger btn-xs" onclick="event.stopPropagation();deleteTesti(${i})">✕</button>
+          <span class="ac-arrow">▾</span>
+        </div>
+      </div>
+      <div class="ac-body">
+        <div class="field-row"><div class="field"><label>Name</label><input type="text" value="${t.name}" oninput="D.testimonials[${i}].name=this.value;autoSave()"></div><div class="field"><label>Role</label><input type="text" value="${t.role}" oninput="D.testimonials[${i}].role=this.value;autoSave()"></div></div>
+        <div class="field"><label>Review</label><textarea oninput="D.testimonials[${i}].text=this.value;autoSave()">${t.text}</textarea></div>
+      </div>
+    </div>`).join('');
+  document.getElementById('d-testi').textContent=D.testimonials.length;
+}
+function addTestimonial(){D.testimonials.push({name:'New Client',role:'Company',text:'Their review here.'});renderTestimonials();autoSave();showToast('Review added');}
+function deleteTesti(i){if(confirm('Delete?')){D.testimonials.splice(i,1);renderTestimonials();autoSave();showToast('Deleted','error')}}
+
+// ─── NAV MENU ───
+function renderNavList(){
+  const c=document.getElementById('nav-list');if(!c)return;
+  c.innerHTML=D.nav.items.map((item,i)=>`
+    <div class="list-item">
+      <svg class="drag-handle" width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="4.5" cy="4" r="1" fill="currentColor"/><circle cx="9.5" cy="4" r="1" fill="currentColor"/><circle cx="4.5" cy="7" r="1" fill="currentColor"/><circle cx="9.5" cy="7" r="1" fill="currentColor"/><circle cx="4.5" cy="10" r="1" fill="currentColor"/><circle cx="9.5" cy="10" r="1" fill="currentColor"/></svg>
+      <div style="flex:1;display:flex;gap:8px;min-width:0">
+        <input type="text" value="${item.label}" style="width:110px;flex-shrink:0" oninput="D.nav.items[${i}].label=this.value;autoSave()">
+        <input type="text" value="${item.href}" style="flex:1" oninput="D.nav.items[${i}].href=this.value;autoSave()">
+      </div>
+      <button class="btn btn-danger btn-xs" onclick="D.nav.items.splice(${i},1);renderNavList();autoSave()">✕</button>
+    </div>`).join('');
+}
+function addNavItem(){D.nav.items.push({label:'New Link',href:'#new'});renderNavList();autoSave();}
+
+// ─── SOCIAL ───
+function renderSocial(){
+  const c=document.getElementById('social-list');if(!c)return;
+  c.innerHTML=D.social.map((s,i)=>`
+    <div class="list-item">
+      <svg class="drag-handle" width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="4.5" cy="4" r="1" fill="currentColor"/><circle cx="9.5" cy="4" r="1" fill="currentColor"/><circle cx="4.5" cy="7" r="1" fill="currentColor"/><circle cx="9.5" cy="7" r="1" fill="currentColor"/><circle cx="4.5" cy="10" r="1" fill="currentColor"/><circle cx="9.5" cy="10" r="1" fill="currentColor"/></svg>
+      <span style="font-size:18px;flex-shrink:0">${s.icon}</span>
+      <div style="flex:1;display:flex;gap:8px;min-width:0">
+        <input type="text" value="${s.platform}" style="width:120px;flex-shrink:0" oninput="D.social[${i}].platform=this.value;autoSave()">
+        <input type="url" value="${s.url}" style="flex:1" oninput="D.social[${i}].url=this.value;autoSave()">
+      </div>
+      <button class="btn btn-danger btn-xs" onclick="D.social.splice(${i},1);renderSocial();updateStats();autoSave()">✕</button>
+    </div>`).join('');
+  document.getElementById('d-social').textContent=D.social.length;
+}
+function addSocial(){
+  const p=prompt('Platform name (e.g. GitHub):');if(!p)return;
+  const ico=prompt('Icon/emoji:','🔗')||'🔗';
+  const url=prompt('URL:','https://')||'https://';
+  D.social.push({platform:p,icon:ico,url});
+  renderSocial();updateStats();autoSave();showToast('Social link added');
+}
+
+// ─── SECTION ORDER ───
+function renderSectionOrder(){
+  const c=document.getElementById('section-order-list');if(!c)return;
+  c.innerHTML=D.sectionOrder.map((sec,i)=>`
+    <div class="so-item" draggable="true" data-idx="${i}" ondragstart="dragStart(event,${i})" ondragover="dragOver(event)" ondrop="dropSection(event,${i})" ondragend="dragEnd(event)">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="4.5" cy="4" r="1" fill="currentColor" opacity=".5"/><circle cx="9.5" cy="4" r="1" fill="currentColor" opacity=".5"/><circle cx="4.5" cy="7" r="1" fill="currentColor" opacity=".5"/><circle cx="9.5" cy="7" r="1" fill="currentColor" opacity=".5"/><circle cx="4.5" cy="10" r="1" fill="currentColor" opacity=".5"/><circle cx="9.5" cy="10" r="1" fill="currentColor" opacity=".5"/></svg>
+      <span style="font-size:12px;color:var(--text);flex:1">${sec.charAt(0).toUpperCase()+sec.slice(1)}</span>
+      <label class="toggle" style="transform:scale(.85)"><input type="checkbox" checked><div class="t-track"></div><div class="t-thumb"></div></label>
+    </div>`).join('');
+}
+let dragIdx=-1;
+function dragStart(e,i){dragIdx=i;e.currentTarget.classList.add('dragging')}
+function dragOver(e){e.preventDefault()}
+function dragEnd(e){e.currentTarget.classList.remove('dragging')}
+function dropSection(e,i){
+  e.preventDefault();
+  document.querySelectorAll('.so-item').forEach(el=>el.classList.remove('dragging'));
+  if(dragIdx<0||dragIdx===i)return;
+  const arr=D.sectionOrder;
+  const[moved]=arr.splice(dragIdx,1);arr.splice(i,0,moved);
+  dragIdx=-1;renderSectionOrder();autoSave();showToast('Section order updated ✓');
+}
+
+// ─── PAGES ───
+function renderPages(){
+  const c=document.getElementById('pages-list');if(!c)return;
+  c.innerHTML=D.pages.map((p,i)=>`
+    <div class="list-item">
+      <div class="li-info"><div class="li-name">${p.title}</div><div class="li-meta">${p.slug} · ${p.type}</div></div>
+      <div class="li-actions">
+        ${p.type!=='built-in'
+          ?`<button class="btn btn-ghost btn-xs" onclick="editPage(${i})">Edit</button><button class="btn btn-danger btn-xs" onclick="deletePage(${i})">✕</button>`
+          :`<span style="font-size:9px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase">Built-in</span>`}
+      </div>
+    </div>`).join('');
+}
+function addPage(){const t=prompt('Page name:');if(!t)return;D.pages.push({title:t,slug:'/'+t.toLowerCase().replace(/\s+/g,'-'),type:'custom'});renderPages();autoSave();}
+function editPage(i){const p=D.pages[i];const t=prompt('Page name:',p.title);if(t){D.pages[i].title=t;renderPages();autoSave();}}
+function deletePage(i){if(confirm('Delete?')){D.pages.splice(i,1);renderPages();autoSave();}}
+
+// ─── DESIGN COLORS ───
+const colorDefs=[
+  {id:'bg',label:'Background'},
+  {id:'bg2',label:'Surface BG'},
+  {id:'surface',label:'Card Surface'},
+  {id:'border',label:'Border'},
+  {id:'accent',label:'Accent'},
+  {id:'accent2',label:'Accent Light'},
+  {id:'text',label:'Text'},
+  {id:'muted',label:'Muted Text'}
+];
+function renderColorGroups(){
+  const bg=document.getElementById('color-bg-group');
+  const ac=document.getElementById('color-accent-group');
+  if(!bg||!ac)return;
+  const bgKeys=['bg','bg2','surface','border'];
+  const acKeys=['accent','accent2','text','muted'];
+  bg.innerHTML=colorDefs.filter(d=>bgKeys.includes(d.id)).map(d=>colorRow(d)).join('');
+  ac.innerHTML=colorDefs.filter(d=>acKeys.includes(d.id)).map(d=>colorRow(d)).join('');
+}
+function colorRow(d){
+  const v=D.design[d.id]||'#000000';
+  return`<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
+    <label style="margin:0;text-transform:none;letter-spacing:0;font-size:12px;color:var(--text2)">${d.label}</label>
+    <div class="color-row">
+      <input type="color" value="${v}" id="c-${d.id}" oninput="D.design['${d.id}']=this.value;document.getElementById('c-${d.id}-hex').value=this.value;autoSave()">
+      <input type="text" value="${v}" id="c-${d.id}-hex" style="width:80px;font-family:'JetBrains Mono',monospace;font-size:11px" oninput="if(/^#[0-9a-fA-F]{6}$/.test(this.value)){D.design['${d.id}']=this.value;document.getElementById('c-${d.id}').value=this.value;autoSave()}">
+    </div>
+  </div>`;
+}
+
+// ─── THEME MANAGER ───
+const presets={
+  'dark-gold':{bg:"#070709",bg2:"#0c0c10",surface:"#16161c",border:"#222230",accent:"#c9a96e",accent2:"#e8d5b0",text:"#ede9e1",muted:"#4a4850"},
+  'dark-blue':{bg:"#060810",bg2:"#0d1020",surface:"#12162a",border:"#1e2238",accent:"#5a9fff",accent2:"#a0c8ff",text:"#e8eef8",muted:"#4a5068"},
+  'dark-rose':{bg:"#090608",bg2:"#120d10",surface:"#1a1018",border:"#241820",accent:"#e07090",accent2:"#f0a0b8",text:"#f0e8ec",muted:"#584850"},
+  'dark-green':{bg:"#060908",bg2:"#0c1210",surface:"#141e18",border:"#1c2820",accent:"#5abd80",accent2:"#90d8a8",text:"#e8f0ec",muted:"#486050"},
+  'light':{bg:"#f8f6f2",bg2:"#f0ece4",surface:"#e8e2d8",border:"#d8d0c0",accent:"#c9a96e",accent2:"#8a6a3a",text:"#1a1814",muted:"#88806a"},
+  'midnight':{bg:"#030305",bg2:"#07070e",surface:"#0e0e18",border:"#161628",accent:"#9b6dff",accent2:"#c5a8ff",text:"#eae8f5",muted:"#4a4868"}
+};
+function renderThemeCards(){
+  const c=document.getElementById('theme-cards');if(!c)return;
+  c.innerHTML=D.themes.map(t=>`
+    <div class="theme-card ${D.activeTheme===t.key?'active-theme':''}" onclick="applyPreset('${t.key}')">
+      <div style="display:flex;gap:5px;margin-bottom:10px">
+        ${Object.values(t.colors).slice(0,5).map(col=>`<div style="width:16px;height:16px;background:${col};border-radius:3px;flex-shrink:0"></div>`).join('')}
+      </div>
+      <div style="font-size:12px;font-weight:500;color:var(--text)">${t.name}</div>
+      ${D.activeTheme===t.key?'<div style="font-size:9px;color:var(--accent);margin-top:3px;letter-spacing:.08em;text-transform:uppercase">Active</div>':''}
+    </div>`).join('');
+}
+function applyPreset(key){
+  const p=presets[key];if(!p)return;
+  Object.assign(D.design,p);D.activeTheme=key;
+  renderColorGroups();autoSave();showToast('Theme applied: '+key);renderThemeCards();
+}
+function resetDesign(){if(confirm('Reset to Dark Gold?')){applyPreset('dark-gold');showToast('Design reset');}}
+function saveAsNewTheme(){
+  const name=document.getElementById('new-theme-name').value.trim();
+  if(!name){showToast('Enter a theme name','error');return;}
+  const key=name.toLowerCase().replace(/\s+/g,'-');
+  const colors={bg:D.design.bg,bg2:D.design.bg2,surface:D.design.surface,border:D.design.border,accent:D.design.accent,accent2:D.design.accent2,text:D.design.text,muted:D.design.muted};
+  D.themes.push({name,key,colors});
+  presets[key]=colors;D.activeTheme=key;
+  renderThemeCards();autoSave();showToast('Theme "'+name+'" saved ✓');
+  document.getElementById('new-theme-name').value='';
+}
+
+// ─── IMAGES ───
+function handleImgUpload(input,key){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const b64=e.target.result;
+    if(key==='heroImg'){D.heroImgB64=b64;showImgPreview('hero-img-pw','hero-img-prev',b64);updateHeroPreview();}
+    else if(key==='aboutImg'){D.about.aboutImgB64=b64;showImgPreview('about-img-pw','about-img-prev',b64);}
+    else if(key==='pmImg'){D.pmImgTmp=b64;showImgPreview('pm-img-pw','pm-img-prev',b64);}
+    D.media.push({name:file.name,b64,type:file.type,size:file.size});
+    autoSave();showToast('Image uploaded ✓');
+  };
+  reader.readAsDataURL(file);
+}
+function showImgPreview(wrapId,imgId,src){
+  const w=document.getElementById(wrapId);const i=document.getElementById(imgId);
+  if(w&&i){w.style.display='block';i.src=src;}
+}
+function removeImg(key){
+  if(key==='heroImg'){D.heroImgB64='';document.getElementById('hero-img-pw').style.display='none';}
+  else if(key==='aboutImg'){D.about.aboutImgB64='';document.getElementById('about-img-pw').style.display='none';}
+  autoSave();showToast('Image removed');
+}
+
+// ─── MEDIA LIBRARY ───
+function renderMedia(){
+  const c=document.getElementById('media-grid');if(!c)return;
+  const cnt=document.getElementById('media-count');
+  if(cnt)cnt.textContent=D.media.length+' file'+(D.media.length!==1?'s':'');
+  c.innerHTML=D.media.length
+    ?D.media.map((m,i)=>`<div class="media-item" id="mi-${i}" onclick="toggleMediaSelect(${i})">${m.b64?`<img src="${m.b64}" loading="lazy">`:`<div class="media-placeholder">🖼</div>`}<div class="m-check">✓</div></div>`).join('')
+    :`<div style="grid-column:span 5;text-align:center;padding:40px;color:var(--muted);font-size:12px">No media yet. Upload images to get started.</div>`;
+}
+function handleMediaUpload(input){
+  Array.from(input.files).forEach(file=>{
+    const reader=new FileReader();
+    reader.onload=e=>{D.media.push({name:file.name,b64:e.target.result,type:file.type,size:file.size});renderMedia();autoSave();};
+    reader.readAsDataURL(file);
+  });
+  showToast(`${input.files.length} file(s) uploaded`);
+}
+function toggleMediaSelect(i){document.getElementById('mi-'+i)?.classList.toggle('selected')}
+function deleteSelectedMedia(){
+  const selected=[...document.querySelectorAll('.media-item.selected')].map(el=>parseInt(el.id.replace('mi-','')));
+  if(!selected.length){showToast('No files selected','error');return;}
+  selected.sort((a,b)=>b-a).forEach(i=>D.media.splice(i,1));
+  renderMedia();autoSave();showToast('Deleted '+selected.length+' file(s)','error');
+}
+function filterMedia(q){
+  document.querySelectorAll('.media-item').forEach(el=>{
+    const idx=parseInt(el.id.replace('mi-',''));
+    el.style.display=(!q||D.media[idx]?.name?.toLowerCase().includes(q.toLowerCase()))?'':'none';
+  });
+}
+
+// ─── ANALYTICS ───
+function renderAnalytics(){
+  const chart=document.getElementById('analytics-chart');if(!chart)return;
+  const data=[42,68,55,80,95,72,88];
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const max=Math.max(...data);
+  chart.innerHTML=data.map((v,i)=>`
+    <div class="bar-wrap">
+      <div class="bar" style="height:${Math.round(v/max*100)}%" title="${v} visitors"></div>
+      <div class="bar-lbl">${days[i]}</div>
+    </div>`).join('');
+  const sources=document.getElementById('traffic-sources');
+  if(sources)sources.innerHTML=[
+    {s:'Direct',p:40,c:'var(--accent)'},
+    {s:'Google',p:28,c:'var(--blue)'},
+    {s:'Social Media',p:20,c:'var(--green)'},
+    {s:'Referral',p:12,c:'var(--purple)'}
+  ].map(t=>`
+    <div style="display:flex;align-items:center;gap:10px">
+      <div style="width:6px;height:6px;border-radius:50%;background:${t.c};flex-shrink:0"></div>
+      <div style="font-size:12px;color:var(--text2);flex:1">${t.s}</div>
+      <div style="font-size:11px;color:var(--muted)">${t.p}%</div>
+      <div style="width:70px;height:3px;background:var(--border);border-radius:99px;overflow:hidden"><div style="height:100%;width:${t.p}%;background:${t.c};border-radius:99px;transition:width 1s ease"></div></div>
+    </div>`).join('');
+}
+
+// ─── BACKUP ───
+function exportBackup(){
+  const blob=new Blob([JSON.stringify(D,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='alfahat-backup.json';a.click();
+  showToast('Backup downloaded ✓');
+}
+function importBackup(input){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{const sd=JSON.parse(e.target.result);Object.assign(D,sd);populateAllFields();renderAll();autoSave();showToast('Backup restored ✓');}
+    catch{showToast('Invalid backup file','error')}
+  };
+  reader.readAsText(file);
+}
+function resetAll(){
+  if(!confirm('This will erase ALL data and reload. Are you absolutely sure?'))return;
+  try{localStorage.removeItem('alfahat_cms');}catch(e){}
+  location.reload();
+}
+
+// ─── MODAL ───
+function openModal(id){
+  if(id==='project-modal'&&D.editingProject<0){
+    D.pmTags=[];D.pmImgTmp='';
+    document.getElementById('proj-modal-title').textContent='New Project';
+    ['pm-num','pm-name','pm-desc','pm-tag','pm-link'].forEach(f=>{const e=document.getElementById(f);if(e)e.value='';});
+    document.getElementById('pm-featured').checked=false;
+    document.getElementById('pm-img-pw').style.display='none';
+    renderPmTags();
+  }
+  document.getElementById(id+'-overlay').classList.add('open');
+}
+function closeModal(id){document.getElementById(id+'-overlay').classList.remove('open')}
+
+// ─── TOAST ───
+function showToast(msg='Saved',type='success'){
+  const t=document.getElementById('toast');
+  const d=document.getElementById('t-dot');
+  const m=document.getElementById('t-msg');
+  d.style.background=type==='error'?'var(--red)':type==='warn'?'#fbbf24':'var(--green)';
+  m.textContent=msg;t.classList.add('show');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ─── PREVIEW & EXPORT ───
+function openPreview(){const html=buildPortfolioHTML();window.open(URL.createObjectURL(new Blob([html],{type:'text/html'})),'_blank')}
+function exportPortfolio(){
+  const html=buildPortfolioHTML();
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download='alfahat-portfolio.html';a.click();
+  showToast('Portfolio downloaded ✓');
+}
+
+// ─── BUILD PORTFOLIO HTML ───
+function buildPortfolioHTML(){
+  const d=D;
+  const heroImg=d.heroImgB64||'';
+  function h2r(hex){if(!hex||hex.length<7)return'6,6,6';return`${parseInt(hex.slice(1,3),16)},${parseInt(hex.slice(3,5),16)},${parseInt(hex.slice(5,7),16)}`}
+  const acRgb=h2r(d.design.accent);
+  const projCards=d.projects.map((p,i)=>`
+  <div class="wcard${p.featured&&i===0?' wcard-wide':''}">
+    <div class="wbg">${p.img?`<img src="${p.img}" style="width:100%;height:100%;object-fit:cover" class="wbg-img">`:''}</div>
+    <div class="wtag">${p.tag}</div>
+    <div class="winfo"><div class="wn">${p.num}</div><div class="wname">${p.name}</div><div class="wdesc">${p.desc}</div></div>
+  </div>`).join('');
+  const svcItems=d.skills.map((s,i)=>`
+  <div class="svc r" style="transition-delay:${i*.08}s">
+    <div class="svc-n">0${i+1}</div>
+    <div class="svc-ico">${s.ico}</div>
+    <div class="svc-name">${s.name}</div>
+    <p class="svc-desc">${s.desc}</p>
+  </div>`).join('');
+  const navLinks=d.nav.items.map(n=>`<li><a href="${n.href}">${n.label}</a></li>`).join('');
+  const mainTesti=d.testimonials[0]||{};
+  const otherTesti=d.testimonials.slice(1).map(t=>`<div class="tc"><p>${t.text}</p><div class="tca">— ${t.name}, ${t.role}</div></div>`).join('');
+  const socialLinks=d.social.filter(s=>s.url).map(s=>`<a href="${s.url}" target="_blank" style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted2);text-decoration:none">${s.icon} ${s.platform}</a>`).join('\n');
+  return`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${d.seo.title}</title><meta name="description" content="${d.seo.desc}"><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&family=Playfair+Display:ital@1&display=swap" rel="stylesheet"><style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:${d.design.bg};--bg2:${d.design.bg2};--surface:${d.design.surface};--border:${d.design.border};--accent:${d.design.accent};--accent2:${d.design.accent2};--text:${d.design.text};--muted:${d.design.muted};--muted2:#6b7280;--accentRgb:${acRgb}}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:"${d.design.fontBody}",sans-serif;font-weight:300;overflow-x:hidden}
+/* ── CUSTOM CURSOR ── */
+#cur{position:fixed;width:8px;height:8px;border-radius:50%;background:var(--accent);pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform .15s,opacity .2s;mix-blend-mode:difference}
+#cur2{position:fixed;width:36px;height:36px;border-radius:50%;border:1px solid rgba(var(--accentRgb),.4);pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:transform .08s linear}
+body:hover #cur{opacity:1}
+/* ── SCROLL REVEAL ── */
+.r{opacity:0;transform:translateY(32px);transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1)}
+.r.on{opacity:1;transform:none}
+.sl{transition-delay:.12s!important}.sr{transition-delay:.24s!important}.d1{transition-delay:.08s}.d2{transition-delay:.16s}.d3{transition-delay:.24s}.d4{transition-delay:.32s}
+/* ── FROSTED GLASS NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:0 ${d.design.sidePad};height:68px;display:flex;align-items:center;justify-content:space-between;transition:all .5s cubic-bezier(.16,1,.3,1)}
+nav::before{content:"";position:absolute;inset:0;backdrop-filter:blur(0px) saturate(100%);-webkit-backdrop-filter:blur(0px) saturate(100%);background:transparent;border-bottom:1px solid transparent;transition:all .5s cubic-bezier(.16,1,.3,1)}
+nav.scrolled::before{backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);background:rgba(${h2r(d.design.bg)},.55);border-bottom-color:rgba(255,255,255,.07)}
+nav.scrolled{box-shadow:0 4px 32px rgba(0,0,0,.3)}
+.nav-logo{font-family:"${d.design.fontDisplay}",sans-serif;font-size:18px;letter-spacing:.12em;color:var(--text);text-decoration:none;position:relative;z-index:1}.nav-logo span{color:var(--accent)}
+.nav-links{display:flex;gap:32px;list-style:none;position:relative;z-index:1}.nav-links a{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted2);text-decoration:none;transition:color .3s;position:relative}.nav-links a::after{content:"";position:absolute;bottom:-2px;left:0;width:0;height:1px;background:var(--accent);transition:width .3s}.nav-links a:hover{color:var(--accent)}.nav-links a:hover::after{width:100%}
+.nav-cta{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--bg);background:var(--accent);padding:10px 22px;text-decoration:none;transition:opacity .2s,transform .2s;position:relative;z-index:1}.nav-cta:hover{opacity:.88;transform:translateY(-1px)}
+/* ── HERO ── */
+.hero{min-height:100vh;position:relative;display:flex;align-items:flex-end;padding:0 ${d.design.sidePad} 88px;overflow:hidden}
+.hero-img{position:absolute;inset:-5%;width:110%;height:110%;object-fit:cover;object-position:${d.hero.imgX||50}% ${d.hero.imgY||30}%;transform-origin:center;filter:blur(${d.hero.blur||0}px);${(d.hero.blur||0)>0?'transform:scale(1.05);':''}${d.anim.scrollReveal?'will-change:transform;':''}}
+.hero-ov{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(${h2r(d.design.bg)},${(d.hero.overlayOpacity||.55)*.25}) 0%,rgba(${h2r(d.design.bg)},${d.hero.overlayOpacity||.55}) 55%,var(--bg) 100%)}
+.hero-ov2{position:absolute;inset:0;background:radial-gradient(ellipse 60% 80% at 80% 50%,rgba(${acRgb},.04),transparent 65%)}
+.hero-content{position:relative;z-index:1;max-width:${d.design.maxW};width:100%}
+.hero-eye{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--accent);margin-bottom:22px;display:flex;align-items:center;gap:10px}
+.hero-eye::before{content:"";width:24px;height:1px;background:var(--accent)}
+.hero-h1{font-family:"${d.design.fontDisplay}",sans-serif;font-size:${d.design.heroSize};line-height:.9;letter-spacing:.02em;color:var(--text);margin-bottom:36px}
+.hero-h1 .ital{font-family:"Playfair Display",serif;font-style:italic;color:var(--accent)}
+.hero-meta{display:flex;align-items:flex-start;gap:48px;flex-wrap:wrap}
+.hero-desc{font-size:14px;color:var(--muted2);line-height:1.75;max-width:420px;flex:1}
+.hero-btns{display:flex;gap:12px;align-items:center;flex-shrink:0;padding-top:4px}
+.btn-p{display:inline-flex;align-items:center;gap:8px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--bg);background:var(--accent);padding:${d.design.btnPad};text-decoration:none;transition:all .25s;font-weight:500}.btn-p:hover{opacity:.88;transform:translateY(-2px);box-shadow:0 8px 24px rgba(${acRgb},.3)}
+.btn-g{display:inline-flex;align-items:center;gap:8px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--text);border:1px solid rgba(255,255,255,.12);padding:${d.design.btnPad};text-decoration:none;transition:all .25s;backdrop-filter:blur(8px);background:rgba(255,255,255,.04)}.btn-g:hover{border-color:var(--accent);color:var(--accent);background:rgba(${acRgb},.06)}
+.hero-scroll{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;opacity:.4;transition:opacity .3s}.hero-scroll:hover{opacity:.8}
+.scroll-line{width:1px;height:48px;background:linear-gradient(to bottom,transparent,var(--accent));animation:scrollAnim 2s ease-in-out infinite}
+.scroll-text{font-size:8px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent)}
+@keyframes scrollAnim{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+/* ── PARTICLES ── */
+#particles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.particle{position:absolute;border-radius:50%;animation:float linear infinite;opacity:0}
+@keyframes float{0%{transform:translateY(100vh) translateX(0) scale(0);opacity:0}10%{opacity:1}90%{opacity:.6}100%{transform:translateY(-10vh) translateX(var(--dx)) scale(.5);opacity:0}}
+/* ── MARQUEE ── */
+.mwrap{overflow:hidden;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:14px 0;position:relative;z-index:1;background:var(--bg)}
+.mtrack{display:flex;gap:0;animation:marquee 22s linear infinite}.mtrack:hover{animation-play-state:paused}
+.mi{display:flex;align-items:center;gap:0;white-space:nowrap;font-family:"${d.design.fontDisplay}",sans-serif;font-size:13px;letter-spacing:.14em;color:var(--muted);flex-shrink:0}
+.mi span{color:var(--accent);margin:0 22px;font-size:8px}
+@keyframes marquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+/* ── SECTIONS ── */
+section{padding:${d.design.sectionPad} ${d.design.sidePad};position:relative;z-index:1}
+.s-label{font-size:9px;letter-spacing:.28em;text-transform:uppercase;color:var(--accent);margin-bottom:18px;display:flex;align-items:center;gap:12px}
+.s-label::before{content:"";width:20px;height:1px;background:var(--accent)}
+.s-title{font-family:"${d.design.fontDisplay}",sans-serif;font-size:${d.design.sectionSize||'clamp(44px,6vw,80px)'};line-height:.9;letter-spacing:.02em;margin-bottom:56px;color:var(--text)}
+/* ── ABOUT ── */
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start}
+.about-big{font-size:clamp(18px,2.2vw,26px);line-height:1.6;font-weight:300;font-style:italic;margin-bottom:44px;color:var(--text)}
+.about-big em{color:var(--accent);font-style:normal}
+.astats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);margin-top:4px;border:1px solid var(--border)}
+.abox{background:var(--bg);text-align:center;padding:22px 10px;transition:background .3s}.abox:hover{background:var(--surface)}
+.anum{font-family:"${d.design.fontDisplay}",sans-serif;font-size:38px;color:var(--accent);line-height:1;letter-spacing:-.02em}
+.albl{font-size:8px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted2);margin-top:4px}
+.about-r p{font-size:13px;line-height:1.9;color:var(--muted2);margin-bottom:22px}
+.about-email{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.about-email::before{content:"";width:20px;height:1px;background:var(--accent)}
+/* ── WORKS ── */
+.wgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:${d.design.cardGap||'2px'}}
+.wcard-wide{grid-column:span 2}
+.wcard{aspect-ratio:4/3;position:relative;overflow:hidden;cursor:pointer;background:var(--surface)}
+.wcard-wide{aspect-ratio:auto;min-height:340px}
+.wbg{position:absolute;inset:0;transition:transform .9s cubic-bezier(.16,1,.3,1)}.wcard:hover .wbg{transform:scale(1.06)}
+.wbg-img{width:100%;height:100%;object-fit:cover}
+.wbg-grad{position:absolute;inset:0;background:linear-gradient(to top,rgba(${h2r(d.design.bg)},.95) 0%,rgba(${h2r(d.design.bg)},.4) 40%,transparent 70%)}
+.wtag{position:absolute;top:18px;left:18px;font-size:9px;letter-spacing:.14em;text-transform:uppercase;background:rgba(${h2r(d.design.bg)},.75);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.08);color:var(--muted2);padding:4px 11px}
+.winfo{position:absolute;bottom:0;left:0;right:0;padding:26px}
+.wn{font-family:"${d.design.fontDisplay}",sans-serif;font-size:36px;color:var(--accent);opacity:.3;line-height:1;transition:opacity .3s}.wcard:hover .wn{opacity:.6}
+.wname{font-family:"${d.design.fontDisplay}",sans-serif;font-size:22px;letter-spacing:.04em;margin-bottom:6px;color:var(--text)}
+.wdesc{font-size:11px;color:var(--muted2);transform:translateY(8px);opacity:0;transition:all .4s cubic-bezier(.16,1,.3,1)}.wcard:hover .wdesc{transform:none;opacity:1}
+/* ── SERVICES ── */
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border)}
+.svc{background:var(--bg);padding:${d.design.cardPad||'32px'};transition:background .3s;position:relative;overflow:hidden}
+.svc::after{content:"";position:absolute;bottom:0;left:0;width:0;height:2px;background:var(--accent);transition:width .4s cubic-bezier(.16,1,.3,1)}
+.svc:hover{background:var(--surface)}.svc:hover::after{width:100%}
+.svc-n{font-size:10px;letter-spacing:.14em;color:var(--muted);margin-bottom:22px;font-family:"${d.design.fontDisplay}",sans-serif;font-size:13px}
+.svc-ico{font-size:30px;margin-bottom:18px}
+.svc-name{font-family:"${d.design.fontDisplay}",sans-serif;font-size:24px;letter-spacing:.05em;margin-bottom:12px;color:var(--text)}
+.svc-desc{font-size:12px;color:var(--muted2);line-height:1.75}
+/* ── TESTIMONIALS ── */
+.tgrid{display:grid;grid-template-columns:1.2fr 1fr;gap:80px}
+.tquote{font-size:clamp(17px,2.2vw,26px);line-height:1.65;font-weight:300;font-style:italic;color:var(--text);position:relative;padding-left:28px}
+.tquote::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:2px;background:linear-gradient(to bottom,var(--accent),rgba(${acRgb},.2))}
+.tname{font-family:"${d.design.fontDisplay}",sans-serif;font-size:16px;letter-spacing:.1em;color:var(--accent);margin-top:28px}.trole{font-size:10px;color:var(--muted2);margin-top:4px}
+.tcards{display:flex;flex-direction:column;gap:${d.design.cardGap||'2px'}}
+.tc{background:var(--surface);border:1px solid var(--border);padding:26px;transition:border-color .3s,transform .3s}.tc:hover{border-color:rgba(${acRgb},.2);transform:translateX(4px)}
+.tc p{font-size:12px;line-height:1.85;color:var(--muted2);margin-bottom:12px}.tca{font-size:10px;color:var(--accent)}
+/* ── CTA ── */
+.cta-section{text-align:center;padding:${d.design.sectionPad} ${d.design.sidePad};position:relative;overflow:hidden;z-index:1}
+.cta-glow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:600px;height:300px;background:radial-gradient(ellipse,rgba(${acRgb},.07),transparent 70%);pointer-events:none}
+.cta-lbl{font-size:9px;letter-spacing:.28em;text-transform:uppercase;color:var(--muted);margin-bottom:28px;display:flex;align-items:center;justify-content:center;gap:14px}
+.cta-lbl::before,.cta-lbl::after{content:"";width:24px;height:1px;background:var(--muted)}
+.cta-t{font-family:"${d.design.fontDisplay}",sans-serif;font-size:clamp(52px,9vw,112px);line-height:.9;letter-spacing:.02em;color:var(--text);margin-bottom:44px;position:relative;z-index:1}
+.cta-t em{font-family:"Playfair Display",serif;font-style:italic;color:var(--accent)}
+/* ── FOOTER ── */
+footer{background:var(--bg2);border-top:1px solid var(--border);padding:64px ${d.design.sidePad} 32px;position:relative;z-index:1}
+.ftop{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:52px}
+.flogo{font-family:"${d.design.fontDisplay}",sans-serif;font-size:26px;letter-spacing:.1em;color:var(--text)}.flogo span{color:var(--accent)}
+.fsub{font-size:10px;color:var(--muted2);margin-top:8px;letter-spacing:.06em}
+.fnav{display:flex;gap:24px;list-style:none}.fnav a{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted2);text-decoration:none;transition:color .2s}.fnav a:hover{color:var(--accent)}
+.fsocial{display:flex;gap:16px;flex-wrap:wrap;margin-top:20px}
+.fsocial a{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted2);text-decoration:none;transition:color .2s;display:flex;align-items:center;gap:5px}.fsocial a:hover{color:var(--accent)}
+.fbot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding-top:24px}
+.fcopy{font-size:9px;color:var(--muted2);letter-spacing:.08em}.femail{font-size:10px;color:var(--accent);text-decoration:none;letter-spacing:.06em}
+${d.code.css}
+</style></head><body>
+<div id="cur"></div><div id="cur2"></div>
+<div id="particles"></div>
+<nav id="nav">
+  <a href="#" class="nav-logo">${d.nav.logo.replace(/(\w+)$/,'<span>$1</span>')}</a>
+  <ul class="nav-links">${navLinks}</ul>
+  <a href="#contact" class="nav-cta">Start a Project</a>
+</nav>
+<section class="hero" id="home" style="padding-top:0;max-width:none;margin:0;padding-left:${d.design.sidePad};padding-right:${d.design.sidePad};padding-bottom:88px">
+  ${heroImg?`<img class="hero-img" src="${heroImg}" alt="" id="hero-img-el">`:`<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 65% 40%,rgba(${acRgb},.1),transparent 60%),linear-gradient(135deg,var(--bg),var(--bg2))"></div>`}
+  <div class="hero-ov"></div><div class="hero-ov2"></div>
+  <div class="hero-content">
+    <div class="hero-eye r">${d.hero.eyebrow}</div>
+    <h1 class="hero-h1 r" style="transition-delay:.12s">
+      ${d.hero.line1} <span class="ital">${d.hero.line2}</span><br>
+      ${d.hero.line3} ${d.hero.line4}
+    </h1>
+    <div class="hero-meta r" style="transition-delay:.24s">
+      <p class="hero-desc">${d.hero.desc}</p>
+      <div class="hero-btns">
+        <a href="${d.hero.btn1Link}" class="btn-p">${d.hero.btn1}</a>
+        <a href="${d.hero.btn2Link}" class="btn-g">${d.hero.btn2}</a>
+      </div>
+    </div>
+  </div>
+  <div class="hero-scroll"><div class="scroll-line"></div><div class="scroll-text">Scroll</div></div>
+</section>
+${d.anim.marquee?`<div class="mwrap"><div class="mtrack"><div class="mi">Brand Identity<span>✦</span>Social Media<span>✦</span>Print Design<span>✦</span>Visual Strategy<span>✦</span>Creative Direction<span>✦</span>Brand Identity<span>✦</span>Social Media<span>✦</span>Print Design<span>✦</span>Visual Strategy<span>✦</span>Creative Direction<span>✦</span></div><div class="mi">Brand Identity<span>✦</span>Social Media<span>✦</span>Print Design<span>✦</span>Visual Strategy<span>✦</span>Creative Direction<span>✦</span>Brand Identity<span>✦</span>Social Media<span>✦</span>Print Design<span>✦</span>Visual Strategy<span>✦</span>Creative Direction<span>✦</span></div></div></div>`:''}
+<section id="about" style="max-width:none;padding-left:${d.design.sidePad};padding-right:${d.design.sidePad}">
+  <div class="s-label r">About</div>
+  <div class="about-grid">
+    <div>
+      <p class="about-big r sl">${d.about.intro.replace('Alfahat Badhon','<em>Alfahat Badhon</em>')}</p>
+      <div class="astats">${d.about.stats.map((s,i)=>`<div class="abox r d${i+1}"><div class="anum">${s.val}</div><div class="albl">${s.lbl}</div></div>`).join('')}</div>
+    </div>
+    <div class="r sr"><p>${d.about.p1}</p><p>${d.about.p2}</p><a href="mailto:${d.contact.email}" class="about-email">${d.contact.email}</a></div>
+  </div>
+</section>
+<section id="works" style="max-width:none;padding-left:${d.design.sidePad};padding-right:${d.design.sidePad}">
+  <div class="s-label r">Work</div>
+  <h2 class="s-title r">Selected<br>Projects</h2>
+  <div class="wgrid r">${projCards}</div>
+</section>
+<section id="services" style="max-width:none;padding-left:0;padding-right:0;padding-top:${d.design.sectionPad};padding-bottom:${d.design.sectionPad}">
+  <div style="padding:0 ${d.design.sidePad};margin-bottom:52px"><div class="s-label r">Services</div><h2 class="s-title r" style="margin-bottom:0">How I Can<br>Help You</h2></div>
+  <div class="sgrid">${svcItems}</div>
+</section>
+<section id="testimonials" style="max-width:none;padding-left:${d.design.sidePad};padding-right:${d.design.sidePad}">
+  <div class="s-label r">Testimonials</div>
+  <div class="tgrid">
+    <div class="r sl"><p class="tquote">${mainTesti.text||''}</p><div class="tname">${mainTesti.name||''}</div><div class="trole">${mainTesti.role||''}</div></div>
+    <div class="tcards r sr">${otherTesti}</div>
+  </div>
+</section>
+<div class="cta-section" id="contact">
+  <div class="cta-glow"></div>
+  <div class="cta-lbl r">${d.footer.ctaLabel}</div>
+  <h2 class="cta-t r">${d.footer.ctaTitle.replace(/\n/g,'<br>').replace(/(Great\.|Something\.)/,'<em>$1</em>')}</h2>
+  <a href="mailto:${d.footer.email}" class="btn-p r" style="font-size:11px;padding:14px 32px">${d.footer.ctaBtn}</a>
+</div>
+<footer>
+  <div class="ftop">
+    <div><div class="flogo">${d.footer.logo.replace(/(\w+)$/,'<span>$1</span>')}</div><p class="fsub">${d.footer.sub}</p><div class="fsocial">${socialLinks}</div></div>
+    <ul class="fnav">${navLinks}</ul>
+  </div>
+  <div class="fbot"><div class="fcopy">${d.footer.copyright}</div><a href="mailto:${d.footer.email}" class="femail">${d.footer.email}</a></div>
+</footer>
+<script>
+// Cursor
+const cur=document.getElementById('cur'),cur2=document.getElementById('cur2');
+let mx=window.innerWidth/2,my=window.innerHeight/2,fx=mx,fy=my;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function loop(){fx+=(mx-fx)*.1;fy+=(my-fy)*.1;cur2.style.left=fx+'px';cur2.style.top=fy+'px';requestAnimationFrame(loop)})();
+document.querySelectorAll('a,button,.wcard').forEach(el=>{el.addEventListener('mouseenter',()=>{cur.style.transform='translate(-50%,-50%) scale(2.5)';cur2.style.transform='translate(-50%,-50%) scale(1.4)'});el.addEventListener('mouseleave',()=>{cur.style.transform='translate(-50%,-50%) scale(1)';cur2.style.transform='translate(-50%,-50%) scale(1)'})});
+
+// Particles
+(function(){
+  const c=document.getElementById('particles');
+  for(let i=0;i<22;i++){
+    const p=document.createElement('div');
+    p.className='particle';
+    const size=Math.random()*3+1;
+    const x=Math.random()*100;
+    const dur=Math.random()*18+10;
+    const delay=Math.random()*15;
+    const dx=(Math.random()-0.5)*200+'px';
+    p.style.cssText=`width:${size}px;height:${size}px;left:${x}%;bottom:-10px;background:rgba(${acRgb},${Math.random()*.4+.1});animation-duration:${dur}s;animation-delay:${delay}s;--dx:${dx}`;
+    c.appendChild(p);
+  }
+})();
+
+// Nav frosted glass
+window.addEventListener('scroll',()=>{
+  document.getElementById('nav').classList.toggle('scrolled',window.scrollY>60);
+  ${heroImg&&d.anim.scrollReveal?`const img=document.getElementById('hero-img-el');if(img)img.style.transform='${(d.hero.blur||0)>0?'scale(1.05) ':''}translateY('+window.scrollY*.3+'px)';`:''}
+},{passive:true});
+
+// Scroll reveal
+const ro=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('on');ro.unobserve(x.target)}})},{threshold:.08,rootMargin:'0px 0px -32px 0px'});
+document.querySelectorAll('.r').forEach(el=>ro.observe(el));
+
+// Number countup
+const co=new IntersectionObserver(e=>{e.forEach(x=>{if(!x.isIntersecting)return;const el=x.target,txt=el.textContent,num=parseFloat(txt);if(isNaN(num))return;const suf=txt.replace(String(num),'');let st=null;(function s(ts){if(!st)st=ts;const p=Math.min((ts-st)/1600,1),ease=1-Math.pow(1-p,3);el.textContent=Math.round(num*ease)+suf;if(p<1)requestAnimationFrame(s)})(performance.now());co.unobserve(el)})},{threshold:.5});
+document.querySelectorAll('.anum').forEach(el=>co.observe(el));
+${d.code.js}
+<\/script></body></html>`;
+}
+
+// ─── HERO IMAGE CONTROLS ───
+function updateHeroPreview(){
+  const img=document.getElementById('hlp-img');
+  const ov=document.getElementById('hlp-ov');
+  if(!img)return;
+  const blur=D.hero.blur||0;
+  const x=D.hero.imgX||50;
+  const y=D.hero.imgY||30;
+  const op=D.hero.overlayOpacity||0.55;
+  if(D.heroImgB64){
+    img.style.backgroundImage=`url(${D.heroImgB64})`;
+    img.style.backgroundPosition=`${x}% ${y}%`;
+  }
+  img.style.filter=blur>0?`blur(${blur}px)`:'none';
+  img.style.transform=blur>0?'scale(1.08)':'scale(1)';
+  if(ov)ov.style.background=`linear-gradient(to bottom,rgba(7,8,12,${op*0.3}),rgba(7,8,12,${op}))`;
+}
+function setHeroBlur(val){
+  D.hero.blur=val;
+  const r=document.getElementById('hero-blur-range');
+  const n=document.getElementById('hero-blur-num');
+  const d=document.getElementById('blur-val-display');
+  if(r)r.value=val;if(n)n.value=val;if(d)d.textContent=val+'px';
+  updateHeroPreview();autoSave();
+}
+function setPosPreset(x,y){
+  D.hero.imgX=x;D.hero.imgY=y;
+  setV('hero-pos-x',x);setV('hero-pos-y',y);
+  updateHeroPreview();autoSave();showToast('Position updated');
+}
+
+// ─── RENDER ALL & INIT ───
+function renderAll(){
+  renderProjects();renderSkills();renderTestimonials();renderActivities();
+  renderNavList();renderSocial();renderPages();renderSectionOrder();
+  updateStats();
+}
+function init(){
+  loadFromStorage();
+  renderAll();
+  renderStatsEditor();
+}
+</script>
+</body>
+</html>
